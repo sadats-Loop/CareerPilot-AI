@@ -5,7 +5,7 @@ import { useLocalStorageState } from "../lib/use-local-storage";
 import { ArrowRight, Bell, BookOpen, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LayoutDashboard, Lightbulb, Menu, MessageSquareText, Search, Settings2, Sparkles, Target, TrendingUp, UserRound, X, Zap } from "lucide-react";
 
 const modules=[["Overview",LayoutDashboard],["My Profile",UserRound],["Job Matches",BriefcaseBusiness],["Job Readiness",ClipboardCheck],["Skill Gap Analysis",Target],["Learning Roadmap",BookOpen],["Mock Interview",MessageSquareText],["Resume Analyzer",FileText]];
-const jobs=[{title:"Frontend Developer",company:"TechNova Solutions",match:92,skills:["React","JavaScript","CSS"],missing:["TypeScript"]},{title:"Junior React Developer",company:"PixelCraft Studio",match:86,skills:["React","JavaScript"],missing:["Testing"]},{title:"Web Developer Intern",company:"NextWave Digital",match:79,skills:["HTML","CSS","JavaScript"],missing:["Next.js","Git"]}];
+const jobs=[{title:"Frontend Developer",company:"TechNova Solutions",skills:["React","JavaScript","CSS"]},{title:"Junior React Developer",company:"PixelCraft Studio",skills:["React","JavaScript"]},{title:"Web Developer Intern",company:"NextWave Digital",skills:["HTML","CSS","JavaScript"]}];
 const initialSkills=[{name:"JavaScript",level:85},{name:"React",level:78},{name:"HTML & CSS",level:92},{name:"Node.js",level:48}];
 function getSkillCoverage(studentSkills, requiredSkills) {
  if (!requiredSkills.length) return null;
