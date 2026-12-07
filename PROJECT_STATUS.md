@@ -18,10 +18,10 @@ Deliver a polished academic capstone demonstration using Supabase for authentica
 - [x] Added visible demo-data disclosures and project metadata.
 
 ## In progress
-- [ ] Supabase browser/server client and environment setup.
+- [x] Added Supabase environment template and initial PostgreSQL schema with Row Level Security.\n- [ ] Install Supabase SDK packages and add browser/server clients.
 - [ ] SQL schema, seed data and Row Level Security.
 - [ ] Authentication and student profile persistence.
-- [ ] Deterministic job matching and readiness assessment.
+- [x] Added deterministic, explainable job-match and readiness scoring utilities.
 - [ ] Complete interactive workflows for all eight modules.
 - [ ] Gemini-powered explanations with clearly labeled fallback mode.
 - [ ] Resume upload, interview practice and dashboard charts.
@@ -35,4 +35,4 @@ Deliver a polished academic capstone demonstration using Supabase for authentica
 - Never expose Supabase service-role or Gemini keys to client code.
 
 ## Next
-Create Supabase clients and SQL schema, then connect profile/skills and job data before implementing the remaining module workflows.
+Install Supabase packages, configure project URL/anon key in local .env.local, add Supabase clients/auth, then connect profile/skills and job data.
