@@ -7,7 +7,7 @@ import {
   Activity, ArrowRight, Award, BookOpen, BriefcaseBusiness, ChevronRight,
   FileText, GraduationCap, LayoutDashboard, Menu, MessageSquareText, Moon,
   Search, Settings, Sparkles, Sun, Target, UserRound, X, Zap, PanelLeftClose,
-  PanelLeftOpen, Bell, Command
+  PanelLeftOpen, Bell
 } from "lucide-react";
 
 const navGroups = [
