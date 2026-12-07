@@ -11,6 +11,15 @@ const initialTasks = [
   { title: "Practice Git branching and collaboration", skill: "Git", priority: "Medium", done: false },
 ];
 
+function profileHasSkill(skills, requiredSkill) {
+  const target = requiredSkill.trim().toLowerCase();
+  return skills.some((item) => {
+    const name = item.name.trim().toLowerCase();
+    const parts = name.split(/[&,+/]/).map((part) => part.trim()).filter(Boolean);
+    return name === target || parts.includes(target);
+  });
+}
+
 const interviewQuestions = [
   "How does the virtual DOM help React update the user interface?",
   "What is the difference between let, const and var in JavaScript?",
@@ -31,10 +40,9 @@ export default function ModuleWorkspace({ active, jobs, skills, setSkills, searc
   const job = jobs.find((item) => item.title === selectedJob) || jobs[0];
   const readiness = useMemo(() => {
     if (!job) return null;
-    const normalized = skills.map((item) => item.name.toLowerCase());
     const required = job.skills || [];
-    const matched = required.filter((skill) => normalized.includes(skill.toLowerCase()));
-    const missing = required.filter((skill) => !normalized.includes(skill.toLowerCase()));
+    const matched = required.filter((skill) => profileHasSkill(skills, skill));
+    const missing = required.filter((skill) => !profileHasSkill(skills, skill));
     return { score: required.length ? Math.round((matched.length / required.length) * 100) : null, matched, missing };
   }, [job, skills]);
 
@@ -89,9 +97,8 @@ export default function ModuleWorkspace({ active, jobs, skills, setSkills, searc
     const query = search.trim().toLowerCase();
     const matches = jobs.map((item) => {
       const required = item.skills || [];
-      const owned = new Set(skills.map((skill) => skill.name.trim().toLowerCase()));
-      const matched = required.filter((skill) => owned.has(skill.toLowerCase()));
-      const missing = required.filter((skill) => !owned.has(skill.toLowerCase()));
+      const matched = required.filter((skill) => profileHasSkill(skills, skill));
+      const missing = required.filter((skill) => !profileHasSkill(skills, skill));
       return { ...item, score: required.length ? Math.round((matched.length / required.length) * 100) : null, matched, missing };
     }).filter((item) => !query || [item.title, item.company, ...item.skills].join(" ").toLowerCase().includes(query))
       .sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
