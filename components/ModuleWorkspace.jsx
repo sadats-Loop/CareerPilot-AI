@@ -19,7 +19,6 @@ export default function ModuleWorkspace({ active, jobs, skills, setSkills, certi
   const [resumeText, setResumeText] = useState("");
   const [answers, setAnswers] = useState(["", "", ""]);
   const [selectedJob, setSelectedJob] = useLocalStorageState("careerpilot-demo-selected-job", jobs[0]?.title || "");
-  const [projectsText, setProjectsText] = useState((profile.projects || []).join("\n"));
   const job = jobs.find((item) => item.title === selectedJob) || jobs[0];
   const panel = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900";
   const muted = "text-xs leading-5 text-slate-500 dark:text-slate-400";
