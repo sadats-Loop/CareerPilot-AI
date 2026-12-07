@@ -15,10 +15,10 @@ CareerPilot AI is a student-focused capstone demonstration combining career prof
 ## Planned stack
 - Supabase Auth, PostgreSQL and Storage
 - Next.js Route Handlers for secure server-side integrations
-- Gemini API for qualitative AI feedback (optional, server-side only)
+- Gemini API through a server-only Next.js Route Handler for resume review, interview feedback, skill-gap coaching and roadmap generation
 - Recharts for dashboard visualizations
 
-## Run locally
+## Gemini AI setup\n1. Create a Gemini API key in Google AI Studio.\n2. Copy `.env.example` to `.env.local`.\n3. Add your key to `GEMINI_API_KEY` and keep `GEMINI_MODEL=gemini-3.8-flash` (or set a model available to your API project).\n4. Restart the dev server after changing environment variables.\n5. Use the Gemini AI panels inside Resume Analyzer, Mock Interview, Skill Gap Analysis and Learning Roadmap.\n\nThe key is read only by `app/api/ai/route.js`; it is never sent to the browser. Do not commit `.env.local` or paste your key into chat, source code, screenshots or GitHub. AI requests are sent to Google only when a user explicitly clicks an AI action. Resume text is not saved by this app, but it is transmitted to Gemini for the requested review.\n\nIf the key is missing or the provider is unavailable, the interface shows an error; it does not pretend that a live AI analysis occurred. The app retries transient rate-limit and server errors with short backoff.\n\n## Run locally
 ```bash
 pnpm install
 pnpm dev
@@ -28,7 +28,7 @@ Open http://localhost:3000.
 ## Demo storage (temporary)
 - The current presentation build uses browser `localStorage` so demo changes survive refreshes on the same browser.
 - This is not authentication, a database or cloud sync. Data stays in that browser profile and is not shared across devices.
-- Pasted resume text is deliberately not saved; only the checklist result is stored.
+- Pasted resume text is deliberately not saved in local storage. When the user explicitly requests Gemini review, the text is sent to Google's Gemini API for processing.
 - Use **Reset demo data** in the app header to clear CareerPilot's local demo records from this browser.
 
 ## Supabase setup
