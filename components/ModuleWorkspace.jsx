@@ -17,7 +17,7 @@ const interviewQuestions = [
   "How would you handle loading and error states when fetching data?",
 ];
 
-export default function ModuleWorkspace({ active, jobs, skills, setSkills, search = "" }) {
+export default function ModuleWorkspace({ active, jobs, skills, setSkills, search = "", onNavigate }) {
   const [newSkill, setNewSkill] = useState("");
   const [profile, setProfile] = useLocalStorageState("careerpilot-demo-profile", { name: "Student Demo", university: "Daffodil International University", department: "Software Engineering", goal: "Frontend Developer" });
   const [selectedJob, setSelectedJob] = useLocalStorageState("careerpilot-demo-selected-job", jobs[0]?.title || "");
@@ -115,7 +115,7 @@ export default function ModuleWorkspace({ active, jobs, skills, setSkills, searc
             <div><p className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Matched skills · {item.matched.length}</p><div className="mt-2 flex flex-wrap gap-1">{item.matched.length ? item.matched.map((skill) => <span key={skill} className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] text-emerald-800">{skill}</span>) : <span className="text-[10px] text-slate-400">No listed matches</span>}</div></div>
             <div><p className="text-[10px] font-bold uppercase tracking-wide text-amber-700">Skills to develop · {item.missing.length}</p><div className="mt-2 flex flex-wrap gap-1">{item.missing.length ? item.missing.map((skill) => <span key={skill} className="rounded-md bg-amber-50 px-2 py-1 text-[10px] text-amber-800">{skill}</span>) : <span className="text-[10px] text-slate-400">All listed skills covered</span>}</div></div>
           </div>
-          <button onClick={() => { window.dispatchEvent(new CustomEvent("careerpilot:select-job", { detail: item.title })); }} className="mt-5 w-full rounded-xl bg-indigo-600 px-4 py-3 text-xs font-bold text-white hover:bg-indigo-700">Check readiness for this role</button>
+          <button onClick={() => { setSelectedJob(item.title); onNavigate?.("Job Readiness"); }} className="mt-5 w-full rounded-xl bg-indigo-600 px-4 py-3 text-xs font-bold text-white hover:bg-indigo-700">Check readiness for this role</button>
         </article>)}
       </div> : <div className="mt-6 rounded-xl bg-slate-50 p-8 text-center"><p className="text-sm font-semibold text-slate-700">No matching sample roles found</p><p className="mt-1 text-xs text-slate-500">Try a different role, company or skill keyword.</p></div>}
       <p className="mt-5 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-800">Match percentage is calculated from the proportion of listed required skills found in your profile. It does not measure proficiency, experience, portfolio quality or actual hiring likelihood. These are curated demo roles, not live vacancies.</p>
