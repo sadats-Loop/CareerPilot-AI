@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Sparkles, LoaderCircle, AlertCircle, CheckCircle2 } from "lucide-react";
 
-export default function AiAssistantPanel({ task, payload, title, description, buttonLabel = "Generate with Gemini" }) {
+export default function AiAssistantPanel({ task, payload, title, description, buttonLabel = "Generate with Grok" }) {
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -18,12 +18,12 @@ export default function AiAssistantPanel({ task, payload, title, description, bu
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ task, payload }),
-        signal: AbortSignal.timeout(30000)
+        signal: AbortSignal.timeout(65000)
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "AI request failed.");
       setResult(data.result || "");
-      setModel(data.model || "Gemini");
+      setModel(data.model || "Grok");
     } catch (err) {
       setError(err.name === "TimeoutError" || err.name === "AbortError"
         ? "This AI request took too long. Please try again in a moment."
@@ -40,7 +40,7 @@ export default function AiAssistantPanel({ task, payload, title, description, bu
         <h4 className="text-sm font-bold text-slate-900">{title}</h4>
         <p className="mt-1 text-xs leading-5 text-slate-600">{description}</p>
       </div>
-      <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-violet-700">Gemini AI</span>
+      <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-violet-700">Grok AI</span>
     </div>
     <button onClick={runAnalysis} disabled={loading} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-violet-700 px-4 py-3 text-xs font-bold text-white transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-60">
       {loading ? <LoaderCircle size={15} className="animate-spin"/> : <Sparkles size={15}/>}
