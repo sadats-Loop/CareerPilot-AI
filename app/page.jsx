@@ -26,7 +26,8 @@ export default function HomePage(){
  const [search,setSearch]=useState("");
  const [skills,setSkills]=useLocalStorageState("careerpilot-demo-skills",initialSkills);
  const [profile,setProfile]=useLocalStorageState("careerpilot-demo-profile",initialProfile);
- const [certificates,setCertificates]=useLocalStorageState("careerpilot-demo-certificates",[]);\n const [analysis,setAnalysis]=useLocalStorageState("careerpilot-demo-latest-analysis",null);
+ const [certificates,setCertificates]=useLocalStorageState("careerpilot-demo-certificates",[]);
+ const [analysis,setAnalysis]=useLocalStorageState("careerpilot-demo-latest-analysis",null);
  const [settings,setSettings]=useLocalStorageState("careerpilot-demo-settings",initialSettings);
 
  useEffect(()=>{if(typeof document==="undefined")return;document.documentElement.classList.toggle("dark",settings.theme==="dark");document.documentElement.style.colorScheme=settings.theme},[settings.theme]);
