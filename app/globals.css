@@ -9,10 +9,11 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
-body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f7f7fb; }\n.dark body { background: #0c0c15; }\nbutton, a { transition-timing-function: cubic-bezier(.2,.7,.2,1); }\n::selection { background: #e7e1ff; color: #43358f; }
-button,a { -webkit-tap-highlight-color: transparent; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f7f7fb; }
+.dark body { background: #0c0c15; }
+button, a { -webkit-tap-highlight-color: transparent; transition-timing-function: cubic-bezier(.2,.7,.2,1); }
 button { cursor: pointer; }
-::selection { background: #e0e7ff; color: #3730a3; }
+::selection { background: #e7e1ff; color: #43358f; }
 @media (prefers-reduced-motion: no-preference) {
   .card-enter { animation: card-enter .45s cubic-bezier(.2,.7,.2,1) both; }
   @keyframes card-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
