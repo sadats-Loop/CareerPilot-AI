@@ -1,58 +1,42 @@
-# Sadat's Next.js Starter
+# CareerPilot AI
+**AI-Powered Career Readiness and Industry-Academia Collaboration Platform**
 
-A reusable professional starter for **Next.js + JavaScript + Tailwind CSS**.
+CareerPilot AI is a student-focused capstone demonstration combining career profile management, job matching, readiness assessment, skill-gap insights, learning guidance, mock interviews, resume feedback and progress monitoring.
 
-## Included
+## Current implementation
+- Next.js App Router with JavaScript, pnpm and Tailwind CSS v4.
+- Responsive dashboard shell with navigation for all eight modules.
+- Illustrative job and skill data, with visible demo-data disclosure.
+- Explainable deterministic scoring utilities in `lib/scoring.js`.
+- Initial Supabase PostgreSQL schema and Row Level Security policies in `supabase/schema.sql`.
 
-- Next.js App Router
-- JavaScript
-- Tailwind CSS
-- ESLint
-- Lucide React
-- Responsive Navbar and Footer
-- Reusable Button, Input, Loading and Modal components
-- Custom hooks
-- Utility helpers
-- API-ready service structure
-- Environment variable example
-- `@/` import alias
-- Git-ready setup
+## Planned stack
+- Supabase Auth, PostgreSQL and Storage
+- Next.js Route Handlers for secure server-side integrations
+- Gemini API for qualitative AI feedback (optional, server-side only)
+- Recharts for dashboard visualizations
 
-## Getting Started
-
+## Run locally
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
+Open http://localhost:3000.
 
-Open `http://localhost:3000`.
+## Supabase setup
+1. Create a Supabase project.
+2. Run `supabase/schema.sql` in the Supabase SQL Editor.
+3. Configure the environment variables in `.env.local` using `.env.example`.
+4. The service-role and Gemini keys must never be exposed to client-side code.
 
-## Build
+## Eight modules
+1. Student Profile & Skill Management
+2. AI-Powered Job Matching
+3. Job Readiness Check
+4. AI Skill Gap Analysis
+5. Personalized Learning Roadmap
+6. AI Mock Interview System
+7. AI Resume Analyzer
+8. Career Readiness Dashboard
 
-```bash
-npm run build
-npm start
-```
-
-## Lint
-
-```bash
-npm run lint
-```
-
-## Before Starting a New Project
-
-1. Rename the project in `package.json`.
-2. Update metadata in `app/layout.jsx`.
-3. Copy `.env.example` to `.env.local`.
-4. Replace the sample homepage.
-5. Remove routes/components you do not need.
-6. Add project-specific dependencies only when required.
-
-## Suggested Growth
-
-Keep this base template lightweight. Add authentication, database, payments, forms, validation, data fetching, etc. only when a project needs them.
-
-## License
-
-Use this starter for your own projects.
+Scores are guidance indicators, not validated predictions of employment success. Demo records must remain clearly identified as sample data.
