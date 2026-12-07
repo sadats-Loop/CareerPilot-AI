@@ -4,17 +4,101 @@ import { useEffect, useMemo, useState } from "react";
 import ModuleWorkspace from "../components/ModuleWorkspace";
 import { useLocalStorageState } from "../lib/use-local-storage";
 import {
-  Activity, ArrowRight, Award, BookOpen, BriefcaseBusiness, ChevronRight,
+  Activity, ArrowRight, Award, BookOpen, BriefcaseBusiness, ChevronDown,
   FileText, GraduationCap, LayoutDashboard, Menu, MessageSquareText, Moon,
   Search, Settings, Sparkles, Sun, Target, UserRound, X, Zap,
-  Bell, Clock3, TrendingUp, Newspaper, CalendarDays, ArrowUpRight
+  Bell, Clock3, TrendingUp, Newspaper, CalendarDays, ArrowUpRight, Bookmark
 } from "lucide-react";
 
-const navGroups = [
-  { label: "WORKSPACE", items: [["Overview", LayoutDashboard]] },
-  { label: "CAREER DEVELOPMENT", items: [["My Profile", UserRound], ["Job Matches", BriefcaseBusiness], ["Job Readiness", Target], ["Skill Gap Analysis", Activity]] },
-  { label: "LEARNING & TOOLS", items: [["Learning Roadmap", BookOpen], ["Mock Interview", MessageSquareText], ["Resume Analyzer", FileText]] },
-  { label: "PREFERENCES", items: [["Settings", Settings]] }
+const jobMenuItems = [["Job Listings", BriefcaseBusiness], ["Job Matching", Target], ["Job Readiness", Activity], ["Saved Jobs", Bookmark]];
+const learningMenuItems = [["Skill Gap Analysis", Activity], ["Learning Roadmap", BookOpen], ["Mock Interview", MessageSquareText]];
+const jobPageNames = ["Job Listings", "Job Matching", "Job Readiness", "Saved Jobs"];
+
+const jobListings = [
+  {
+    id: "demo-northstar-frontend",
+    title: "Junior Frontend Developer",
+    company: "Northstar Digital",
+    location: "Dhaka, Bangladesh",
+    workplace: "Hybrid",
+    type: "Full-time",
+    experience: "0–1 years",
+    salary: "BDT 30,000–45,000 / month",
+    posted: "Dec 06, 2026",
+    deadline: "Dec 18, 2026",
+    skills: ["React", "JavaScript", "Tailwind CSS", "Git"],
+    description: "Support the frontend team in building responsive product interfaces and improving user experiences."
+  },
+  {
+    id: "demo-pixelcraft-intern",
+    title: "React Developer Intern",
+    company: "PixelCraft Studio",
+    location: "Remote · Bangladesh",
+    workplace: "Remote",
+    type: "Internship",
+    experience: "Entry level",
+    salary: "Stipend available",
+    posted: "Dec 07, 2026",
+    deadline: "Dec 21, 2026",
+    skills: ["React", "REST APIs", "Git", "CSS"],
+    description: "Work with mentors on reusable React components, API integration and practical product features."
+  },
+  {
+    id: "demo-brightlayer-trainee",
+    title: "Web Developer Trainee",
+    company: "BrightLayer Technologies",
+    location: "Dhaka, Bangladesh",
+    workplace: "On-site",
+    type: "Full-time",
+    experience: "Fresh graduates",
+    salary: "BDT 25,000–35,000 / month",
+    posted: "Dec 05, 2026",
+    deadline: "Dec 24, 2026",
+    skills: ["HTML", "CSS", "JavaScript", "Responsive Design"],
+    description: "Join a structured trainee programme focused on web fundamentals and production-ready development."
+  },
+  {
+    id: "demo-cloudaxis-node",
+    title: "Junior Node.js Developer",
+    company: "CloudAxis Labs",
+    location: "Dhaka, Bangladesh",
+    workplace: "Hybrid",
+    type: "Full-time",
+    experience: "0–2 years",
+    salary: "BDT 35,000–50,000 / month",
+    posted: "Dec 04, 2026",
+    deadline: "Dec 20, 2026",
+    skills: ["Node.js", "Express", "MongoDB", "REST APIs"],
+    description: "Help develop backend services, build REST endpoints and collaborate with frontend engineers."
+  },
+  {
+    id: "demo-datawise-analyst",
+    title: "Junior Data Analyst",
+    company: "DataWise Solutions",
+    location: "Dhaka, Bangladesh",
+    workplace: "On-site",
+    type: "Full-time",
+    experience: "Entry level",
+    salary: "BDT 28,000–40,000 / month",
+    posted: "Dec 03, 2026",
+    deadline: "Dec 19, 2026",
+    skills: ["SQL", "Excel", "Python", "Data Visualization"],
+    description: "Assist the analytics team with data cleaning, reporting and dashboard preparation."
+  },
+  {
+    id: "demo-productlab-ui",
+    title: "UI/UX Design Intern",
+    company: "ProductLab",
+    location: "Remote · Bangladesh",
+    workplace: "Remote",
+    type: "Internship",
+    experience: "Entry level",
+    salary: "Stipend available",
+    posted: "Dec 02, 2026",
+    deadline: "Dec 22, 2026",
+    skills: ["Figma", "Wireframing", "Prototyping", "Design Systems"],
+    description: "Assist with user research, wireframes and polished interface prototypes for digital products."
+  }
 ];
 const jobs = [
   { title: "Frontend Developer", company: "TechNova Solutions", skills: ["React", "JavaScript", "CSS", "Git"] },
@@ -33,13 +117,14 @@ function Metric({ label, value, caption, icon: Icon, tint = "violet" }) {
 export default function HomePage() {
   const [active, setActive] = useState("Overview");
   const [mobile, setMobile] = useState(false);
-  const collapsed = false;
+  const [openMenu, setOpenMenu] = useState(null);
   const [search, setSearch] = useState("");
   const [skills, setSkills] = useLocalStorageState("careerpilot-demo-skills", initialSkills);
   const [profile, setProfile] = useLocalStorageState("careerpilot-demo-profile", initialProfile);
   const [certificates, setCertificates] = useLocalStorageState("careerpilot-demo-certificates", []);
   const [analysis, setAnalysis] = useLocalStorageState("careerpilot-demo-latest-analysis", null);
   const [settings, setSettings] = useLocalStorageState("careerpilot-demo-settings", initialSettings);
+  const [savedJobIds, setSavedJobIds] = useLocalStorageState("careerpilot-demo-saved-jobs", []);
   useEffect(() => {
     if (typeof document === "undefined") return;
     document.documentElement.classList.toggle("dark", settings.theme === "dark");
@@ -51,40 +136,53 @@ export default function HomePage() {
     return Math.round(role.skills.filter(required => skills.some(s => s.name.toLowerCase().includes(required.toLowerCase()) || required.toLowerCase().includes(s.name.toLowerCase()))).length / role.skills.length * 100);
   }, [skills, profile.targetRole]);
   const dark = settings.theme === "dark";
-  function navigate(name) { setActive(name); setMobile(false); }
+  function navigate(name) { setActive(name); setMobile(false); setOpenMenu(null); }
   function resetDemo() {
     if (!window.confirm("Clear CareerPilot profile, skills, certificates, roadmap and preferences saved in this browser?")) return;
     Object.keys(localStorage).filter(k => k.startsWith("careerpilot-demo-")).forEach(k => localStorage.removeItem(k));
     window.location.reload();
   }
 
-  const sidebar = <aside className={"fixed inset-y-0 left-0 z-40 flex flex-col border-r border-[#eeedf4] bg-white transition-all duration-300 dark:border-slate-800 dark:bg-[#11111d] " + (collapsed ? "w-[88px]" : "w-[270px]") + " " + (mobile ? "translate-x-0" : "-translate-x-full") + " lg:hidden"}>
-    <div className={"flex h-[82px] shrink-0 items-center border-b border-[#f0eff5] dark:border-slate-800 " + (collapsed ? "justify-center px-3" : "justify-between px-6")}>
+  const mobileNavButton = (label, Icon, activeState, onClick, expandable = false, expanded = false) => (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={expandable ? expanded : undefined}
+      className={"flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-[14px] font-semibold transition-all " + (activeState ? "bg-violet-50 text-violet-700 shadow-sm dark:bg-violet-950/50 dark:text-violet-200" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/[.06]")}
+    >
+      <Icon size={18} strokeWidth={activeState ? 2.3 : 1.9}/>
+      <span className="flex-1">{label}</span>
+      {expandable && <ChevronDown size={15} className={"transition-transform " + (expanded ? "rotate-180" : "")}/>}
+    </button>
+  );
+
+  const sidebar = <aside className={"fixed inset-y-0 left-0 z-50 flex w-[306px] max-w-[88vw] flex-col border-r border-[#eeedf4] bg-white shadow-2xl shadow-slate-950/10 transition-transform duration-300 dark:border-slate-800 dark:bg-[#11111d] " + (mobile ? "translate-x-0" : "-translate-x-full") + " lg:hidden"}>
+    <div className="flex h-[82px] shrink-0 items-center justify-between border-b border-[#f0eff5] px-5 dark:border-slate-800">
       <button onClick={() => navigate("Overview")} className="flex items-center gap-3 text-left">
         <span className="flex h-10 w-10 items-center justify-center rounded-[15px] bg-gradient-to-br from-[#6e5ce7] to-[#9279f5] text-white shadow-lg shadow-violet-200/70 dark:shadow-none"><GraduationCap size={22}/></span>
-        {!collapsed && <span><b className="block text-[17px] tracking-tight text-[#25223e] dark:text-white">CareerPilot <i className="not-italic text-[#7967e9]">AI</i></b><small className="text-[13px] font-bold uppercase tracking-[.19em] text-slate-400">Career intelligence</small></span>}
+        <span><b className="block text-[17px] tracking-tight text-[#25223e] dark:text-white">CareerPilot <i className="not-italic text-[#7967e9]">AI</i></b><small className="text-[10px] font-bold uppercase tracking-[.19em] text-slate-400">Career intelligence</small></span>
       </button>
-      {!collapsed && <button aria-label="Close menu" onClick={() => setMobile(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 lg:hidden"><X size={18}/></button>}
+      <button aria-label="Close menu" onClick={() => setMobile(false)} className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800"><X size={18}/></button>
     </div>
-    <nav className={"flex-1 overflow-y-auto py-5 " + (collapsed ? "px-3" : "px-4")}>
-      {navGroups.map(group => <div key={group.label} className="mb-6">
-        {!collapsed && <p className="mb-2 px-3 text-[13px] font-extrabold tracking-[.16em] text-[#aaa7ba]">{group.label}</p>}
-        <div className="space-y-1">{group.items.map(([name, Icon]) => <button key={name} title={collapsed ? name : undefined} onClick={() => navigate(name)} className={"group relative flex w-full items-center gap-3 rounded-[13px] px-3 py-[11px] text-left text-sm font-semibold transition-all duration-200 " + (collapsed ? "justify-center" : "") + (active === name ? " bg-[#f0edff] text-[#6d5bd7] dark:bg-violet-950/60 dark:text-violet-300" : " text-[#77758a] hover:bg-[#f7f6fb] hover:text-[#38344e] dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-white")}>
-          {active === name && <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#7865e8]"/>}
-          <Icon size={17} strokeWidth={active === name ? 2.3 : 1.9}/>{!collapsed && <span className="flex-1">{name}</span>}{!collapsed && active === name && <ChevronRight size={14}/>}
-        </button>)}</div>
-      </div>)}
+    <nav aria-label="Mobile navigation" className="flex-1 space-y-2 overflow-y-auto px-4 py-5">
+      {mobileNavButton("Home", LayoutDashboard, active === "Overview", () => navigate("Overview"))}
+      <div>
+        {mobileNavButton("Jobs", BriefcaseBusiness, jobPageNames.includes(active), () => setOpenMenu(openMenu === "Jobs" ? null : "Jobs"), true, openMenu === "Jobs")}
+        {openMenu === "Jobs" && <div className="ml-6 mt-1 space-y-1 border-l border-violet-200 pl-3 dark:border-violet-900">{jobMenuItems.map(([name, Icon]) => <button key={name} onClick={() => navigate(name)} className={"flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition " + (active === name ? "bg-violet-600 text-white shadow-md shadow-violet-200/50 dark:shadow-none" : "text-slate-500 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-400 dark:hover:bg-white/[.05] dark:hover:text-violet-200")}><Icon size={15}/>{name}</button>)}</div>}
+      </div>
+      {mobileNavButton("Resume", FileText, active === "Resume Analyzer", () => navigate("Resume Analyzer"))}
+      <div>
+        {mobileNavButton("Learning", GraduationCap, learningMenuItems.some(([name]) => name === active), () => setOpenMenu(openMenu === "Learning" ? null : "Learning"), true, openMenu === "Learning")}
+        {openMenu === "Learning" && <div className="ml-6 mt-1 space-y-1 border-l border-violet-200 pl-3 dark:border-violet-900">{learningMenuItems.map(([name, Icon]) => <button key={name} onClick={() => navigate(name)} className={"flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition " + (active === name ? "bg-violet-600 text-white shadow-md shadow-violet-200/50 dark:shadow-none" : "text-slate-500 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-400 dark:hover:bg-white/[.05] dark:hover:text-violet-200")}><Icon size={15}/>{name}</button>)}</div>}
+      </div>
+      {mobileNavButton("My Career", UserRound, active === "My Profile", () => navigate("My Profile"))}
+      {mobileNavButton("Settings", Settings, active === "Settings", () => navigate("Settings"))}
     </nav>
-    {!collapsed && <div className="mx-4 mb-4 rounded-[18px] bg-gradient-to-br from-[#6c5bdd] to-[#9582f1] p-4 text-white shadow-lg shadow-violet-200/50 dark:shadow-none">
-      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15"><Sparkles size={16}/></div>
-      <b className="mt-3 block text-sm">Your next step starts here</b>
-      <p className="mt-1 text-xs leading-4 text-violet-100">Build evidence, close skill gaps and keep moving forward.</p>
-      <button onClick={() => navigate("My Profile")} className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-2 text-xs font-bold hover:bg-white/25">Update profile <ArrowRight size={12}/></button>
-    </div>}
-    <div className={"flex shrink-0 items-center border-t border-[#f0eff5] py-4 dark:border-slate-800 " + (collapsed ? "justify-center px-2" : "gap-3 px-5")}>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eeeaff] text-xs font-bold text-[#6e5bd7]">{(profile.name || "S").slice(0,1).toUpperCase()}</span>
-      {!collapsed && <span className="min-w-0 flex-1"><b className="block truncate text-[13px] text-[#343149] dark:text-white">{profile.name || "Student"}</b><small className="block truncate text-[13px] text-slate-400">{profile.targetRole}</small></span>}
-      {!collapsed && <button onClick={() => navigate("Settings")} aria-label="Profile settings" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><Settings size={15}/></button>}
+    <div className="border-t border-[#f0eff5] px-5 py-4 dark:border-slate-800">
+      <div className="flex items-center gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eeeaff] text-xs font-bold text-[#6e5bd7]">{(profile.name || "S").slice(0,1).toUpperCase()}</span>
+        <span className="min-w-0 flex-1"><b className="block truncate text-[13px] text-[#343149] dark:text-white">{profile.name || "Student"}</b><small className="block truncate text-[11px] text-slate-400">{profile.targetRole}</small></span>
+      </div>
     </div>
   </aside>;
 
@@ -99,19 +197,29 @@ export default function HomePage() {
             <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] bg-gradient-to-br from-[#5141bb] via-[#7662e9] to-[#ad8cff] text-white shadow-[0_7px_20px_rgba(105,82,220,.32)] ring-1 ring-white/70 dark:ring-white/10"><span className="absolute inset-[1px] rounded-[15px] bg-gradient-to-br from-white/25 to-transparent"/><Sparkles className="relative" size={20} strokeWidth={2.2}/></div>
             <div className="min-w-0"><div className="flex items-center gap-2"><p className="truncate text-[11px] font-black tracking-[.19em] text-[#6554bd] dark:text-violet-300">CAREERPILOT <span className="text-[#a28be9]">AI</span></p><span className="hidden rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[8px] font-extrabold tracking-[.12em] text-emerald-700 sm:inline-flex dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-300">DEMO</span></div><h1 className="truncate text-[14px] font-bold tracking-[-.02em] text-[#292640] dark:text-white">{active === "Overview" ? "Career workspace" : active}</h1></div>
           </div>
-          <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 items-center justify-center px-3 lg:flex">
-            <div className="flex max-w-full items-center gap-1 rounded-[19px] border border-[#eae6f3] bg-[#f7f6fb]/90 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_5px_18px_rgba(54,42,100,.045)] dark:border-white/[.08] dark:bg-white/[.035] dark:shadow-[inset_0_1px_0_rgba(255,255,255,.035)]">
-              {navGroups.map((group,index)=><div key={group.label} className="flex shrink-0 items-center gap-1">
-                {index>0 && <span className="mx-1.5 h-6 w-px bg-gradient-to-b from-transparent via-[#dcd6ec] to-transparent dark:via-white/10"/>}
-                <div className="flex items-center gap-0.5">
-                  {group.items.map(([name,Icon])=><button key={name} onClick={()=>navigate(name)} aria-current={active===name ? "page" : undefined} className={"group relative inline-flex h-10 shrink-0 items-center gap-2 rounded-[13px] px-3 text-[11px] font-bold tracking-[-.01em] transition-all duration-300 ease-out " + (active===name ? "bg-gradient-to-br from-[#7562df] via-[#6b58d4] to-[#5945bd] text-white shadow-[0_5px_13px_rgba(98,77,201,.28),inset_0_1px_0_rgba(255,255,255,.24)] ring-1 ring-white/20 dark:from-[#8d7af5] dark:via-[#7865e7] dark:to-[#6552d0] dark:shadow-[0_5px_18px_rgba(117,97,231,.3)]" : "text-[#77738b] hover:bg-white hover:text-[#5141ad] hover:shadow-[0_2px_8px_rgba(45,35,90,.06)] dark:text-slate-400 dark:hover:bg-white/[.08] dark:hover:text-violet-200")}><Icon size={14} strokeWidth={active===name ? 2.35 : 1.9}/><span>{name}</span>{active===name && <span className="absolute inset-x-3 -bottom-[1px] h-px rounded-full bg-white/55"/>}</button>)}
-                </div>
-              </div>)}
+          <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 items-center justify-center px-2 lg:flex">
+            <div className="flex items-center gap-1 rounded-[20px] border border-[#e9e5f2] bg-[#f8f7fc]/95 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.95),0_8px_26px_rgba(54,42,100,.055)] dark:border-white/[.09] dark:bg-white/[.045] dark:shadow-[inset_0_1px_0_rgba(255,255,255,.04)]">
+              <button onClick={() => navigate("Overview")} aria-current={active === "Overview" ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-[14px] px-4 text-[12px] font-bold transition-all " + (active === "Overview" ? "bg-gradient-to-br from-[#7562df] to-[#5945bd] text-white shadow-[0_5px_15px_rgba(98,77,201,.25)]" : "text-slate-600 hover:bg-white hover:text-violet-700 dark:text-slate-300 dark:hover:bg-white/[.08] dark:hover:text-violet-200")}><LayoutDashboard size={15}/>Home</button>
+
+              <div className="relative">
+                <button onClick={() => setOpenMenu(openMenu === "Jobs" ? null : "Jobs")} aria-expanded={openMenu === "Jobs"} aria-haspopup="menu" className={"inline-flex h-10 items-center gap-2 rounded-[14px] px-4 text-[12px] font-bold transition-all " + (jobPageNames.includes(active) || openMenu === "Jobs" ? "bg-gradient-to-br from-[#7562df] to-[#5945bd] text-white shadow-[0_5px_15px_rgba(98,77,201,.25)]" : "text-slate-600 hover:bg-white hover:text-violet-700 dark:text-slate-300 dark:hover:bg-white/[.08] dark:hover:text-violet-200")}><BriefcaseBusiness size={15}/>Jobs<ChevronDown size={13} className={"transition-transform " + (openMenu === "Jobs" ? "rotate-180" : "")}/></button>
+                {openMenu === "Jobs" && <div role="menu" className="absolute left-0 top-[calc(100%+12px)] z-50 w-[238px] rounded-2xl border border-violet-100 bg-white p-2 shadow-[0_18px_55px_rgba(40,30,90,.18)] dark:border-slate-700 dark:bg-[#171625] dark:shadow-black/40"><div className="px-3 pb-2 pt-1"><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-violet-500">Career opportunities</p><p className="mt-1 text-xs text-slate-400">Choose your job workspace</p></div>{jobMenuItems.map(([name, Icon]) => <button key={name} role="menuitem" onClick={() => navigate(name)} className={"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition " + (active === name ? "bg-violet-600 text-white shadow-sm" : "text-slate-600 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-white/[.06] dark:hover:text-violet-200")}><Icon size={16}/><span className="flex-1">{name}</span>{active === name && <span className="h-1.5 w-1.5 rounded-full bg-white"/>}</button>)}</div>}
+              </div>
+
+              <button onClick={() => navigate("Resume Analyzer")} aria-current={active === "Resume Analyzer" ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-[14px] px-4 text-[12px] font-bold transition-all " + (active === "Resume Analyzer" ? "bg-gradient-to-br from-[#7562df] to-[#5945bd] text-white shadow-[0_5px_15px_rgba(98,77,201,.25)]" : "text-slate-600 hover:bg-white hover:text-violet-700 dark:text-slate-300 dark:hover:bg-white/[.08] dark:hover:text-violet-200")}><FileText size={15}/>Resume</button>
+
+              <div className="relative">
+                <button onClick={() => setOpenMenu(openMenu === "Learning" ? null : "Learning")} aria-expanded={openMenu === "Learning"} aria-haspopup="menu" className={"inline-flex h-10 items-center gap-2 rounded-[14px] px-4 text-[12px] font-bold transition-all " + (learningMenuItems.some(([name]) => name === active) || openMenu === "Learning" ? "bg-gradient-to-br from-[#7562df] to-[#5945bd] text-white shadow-[0_5px_15px_rgba(98,77,201,.25)]" : "text-slate-600 hover:bg-white hover:text-violet-700 dark:text-slate-300 dark:hover:bg-white/[.08] dark:hover:text-violet-200")}><GraduationCap size={15}/>Learning<ChevronDown size={13} className={"transition-transform " + (openMenu === "Learning" ? "rotate-180" : "")}/></button>
+                {openMenu === "Learning" && <div role="menu" className="absolute left-0 top-[calc(100%+12px)] z-50 w-[238px] rounded-2xl border border-violet-100 bg-white p-2 shadow-[0_18px_55px_rgba(40,30,90,.18)] dark:border-slate-700 dark:bg-[#171625] dark:shadow-black/40"><div className="px-3 pb-2 pt-1"><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-violet-500">Learning workspace</p><p className="mt-1 text-xs text-slate-400">Build skills and practice</p></div>{learningMenuItems.map(([name, Icon]) => <button key={name} role="menuitem" onClick={() => navigate(name)} className={"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition " + (active === name ? "bg-violet-600 text-white shadow-sm" : "text-slate-600 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-white/[.06] dark:hover:text-violet-200")}><Icon size={16}/><span className="flex-1">{name}</span>{active === name && <span className="h-1.5 w-1.5 rounded-full bg-white"/>}</button>)}</div>}
+              </div>
+
+              <button onClick={() => navigate("My Profile")} aria-current={active === "My Profile" ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-[14px] px-4 text-[12px] font-bold transition-all " + (active === "My Profile" ? "bg-gradient-to-br from-[#7562df] to-[#5945bd] text-white shadow-[0_5px_15px_rgba(98,77,201,.25)]" : "text-slate-600 hover:bg-white hover:text-violet-700 dark:text-slate-300 dark:hover:bg-white/[.08] dark:hover:text-violet-200")}><UserRound size={15}/>My Career</button>
             </div>
           </nav>
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <label className="hidden w-[205px] items-center gap-2.5 rounded-[13px] border border-[#eeedf4] bg-[#fafafe] px-3 py-2.5 xl:flex dark:border-slate-700 dark:bg-slate-900/80"><Search size={15} className="shrink-0 text-slate-400"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search roles or skills..." className="min-w-0 w-full bg-transparent text-[11px] outline-none dark:text-white"/></label>
             <button aria-label="Notifications (demo)" title="Notifications (demo)" className="relative rounded-[13px] border border-[#eeedf4] bg-white p-2.5 text-slate-500 shadow-[0_2px_7px_rgba(35,25,80,.035)] transition hover:border-violet-200 hover:bg-violet-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"><Bell size={16}/><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-violet-500 ring-2 ring-white dark:ring-slate-900"/></button>
+            <button aria-label="Open settings" title="Settings" onClick={() => navigate("Settings")} className="rounded-[13px] border border-[#eeedf4] bg-white p-2.5 text-slate-500 shadow-[0_2px_7px_rgba(35,25,80,.035)] transition hover:border-violet-200 hover:bg-violet-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"><Settings size={16}/></button>
             <button aria-label="Toggle color theme" onClick={() => setSettings(s => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }))} className="rounded-[13px] border border-[#eeedf4] bg-white p-2.5 text-slate-500 shadow-[0_2px_7px_rgba(35,25,80,.035)] transition hover:border-violet-200 hover:bg-violet-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">{dark ? <Sun size={16}/> : <Moon size={16}/>}</button>
           </div>
         </div>
@@ -139,7 +247,7 @@ export default function HomePage() {
                 {title:"React Developer Intern",company:"PixelCraft Studio",location:"Remote · Bangladesh",type:"Internship",posted:"Posted 1 day ago",deadline:"21 Dec 2026",tags:["React","REST API","Git"],mark:"PC",tone:"bg-fuchsia-100 text-fuchsia-700"},
                 {title:"Web Developer Trainee",company:"BrightLayer Technologies",location:"Dhaka, Bangladesh",type:"Full-time",posted:"Posted 3 days ago",deadline:"24 Dec 2026",tags:["HTML","CSS","JavaScript"],mark:"BL",tone:"bg-sky-100 text-sky-700"}
               ].map(job=><article key={job.title} className="rounded-[15px] border border-[#efedf4] p-3.5 transition hover:border-violet-200 hover:bg-[#fcfbff] dark:border-slate-800 dark:hover:bg-slate-800/50"><div className="flex items-start gap-3"><span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold "+job.tone}>{job.mark}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-[13px] font-bold text-slate-900 dark:text-white">{job.title}</h4><span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">{job.type}</span></div><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{job.company} · {job.location}</p><div className="mt-2 flex flex-wrap gap-1.5">{job.tags.map(tag=><span key={tag} className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{tag}</span>)}</div><div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-400"><span className="inline-flex items-center gap-1"><Clock3 size={11}/> {job.posted}</span><span className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-300"><CalendarDays size={11}/> Apply by {job.deadline}</span></div></div></div></article>)}</div>
-              <button onClick={() => navigate("Job Matches")} className="mt-3 text-xs font-bold text-violet-700 dark:text-violet-300">Explore career profiles <ArrowRight size={12} className="ml-1 inline"/></button>
+              <button onClick={() => navigate("Job Listings")} className="mt-3 text-xs font-bold text-violet-700 dark:text-violet-300">Browse all jobs <ArrowRight size={12} className="ml-1 inline"/></button>
             </section>
 
             <section className="rounded-[22px] border border-[#e9e7f1] bg-white p-4 shadow-[0_8px_30px_rgba(38,31,77,.035)] sm:p-5 dark:border-slate-800 dark:bg-slate-900">
@@ -151,7 +259,7 @@ export default function HomePage() {
                 {skill:"Cloud & DevOps fundamentals",signal:"Useful for deployment and delivery workflows",trend:"High",source:"Sample industry signal"},
                 {skill:"Data analytics",signal:"Appears across product and business roles",trend:"Rising",source:"Sample industry signal"}
               ].map((item,i)=><article key={item.skill} className="border-b border-slate-100 pb-3 last:border-0 last:pb-0 dark:border-slate-800"><div className="flex items-center justify-between gap-2"><h4 className="text-[13px] font-bold text-slate-800 dark:text-white">{item.skill}</h4><span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{item.trend}</span></div><p className="mt-1 text-[13px] leading-4 text-slate-500 dark:text-slate-400">{item.signal}</p><p className="mt-1 text-xs text-slate-400">{item.source}</p></article>)}</div>
-              <button onClick={() => navigate("Job Matches")} className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-violet-700 dark:text-violet-300">Compare skills with roles <ArrowRight size={12}/></button>
+              <button onClick={() => navigate("Job Matching")} className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-violet-700 dark:text-violet-300">Compare skills with roles <ArrowRight size={12}/></button>
             </section>
           </div>
 
@@ -160,7 +268,7 @@ export default function HomePage() {
             <section className="rounded-[20px] border border-[#e9e7f1] bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><div className="mb-3 flex items-center gap-2"><Activity size={16} className="text-violet-600"/><h3 className="text-[13px] font-bold text-slate-900 dark:text-white">Your skill portfolio</h3></div><div className="flex flex-wrap gap-2">{skills.slice(0,7).map(skill=><span key={skill.name} className="rounded-lg bg-slate-100 px-2.5 py-2 text-[13px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{skill.name}<span className="ml-1 text-slate-400">{skill.level}%</span></span>)}</div><button onClick={() => navigate("My Profile")} className="mt-3 text-[13px] font-bold text-violet-700 dark:text-violet-300">Manage skills <ArrowRight size={11} className="ml-1 inline"/></button></section>
           </div>
           <p className="text-center text-[13px] tracking-wide text-slate-400">ACADEMIC DEMO · Job listings and demand signals are sample data, not live internet feeds. Scores are guidance indicators, not hiring predictions.</p>
-        </div> : active === "Settings" ? <section className="mx-auto max-w-3xl space-y-5"><div><h2 className="text-xl font-bold text-[#292640] dark:text-white">Settings</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage appearance, AI preferences and local demo data.</p></div><div className="rounded-[22px] border border-[#eceaf3] bg-white p-6 dark:border-slate-800 dark:bg-slate-900"><h3 className="font-bold text-[#292640] dark:text-white">Appearance</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Choose the interface theme.</p><div className="mt-4 grid grid-cols-2 gap-3"><button onClick={() => setSettings(s => ({...s,theme:"light"}))} className={"rounded-xl border p-4 text-left transition " + (!dark ? "border-violet-500 bg-violet-50 dark:bg-violet-950" : "border-slate-200 dark:border-slate-700")}><Sun size={18}/><b className="mt-2 block text-sm">Light mode</b><small className="text-xs text-slate-500">Bright workspace</small></button><button onClick={() => setSettings(s => ({...s,theme:"dark"}))} className={"rounded-xl border p-4 text-left transition " + (dark ? "border-violet-500 bg-violet-950/40" : "border-slate-200 dark:border-slate-700")}><Moon size={18}/><b className="mt-2 block text-sm">Dark mode</b><small className="text-xs text-slate-500">Low-light workspace</small></button></div></div><div className="rounded-[22px] border border-[#eceaf3] bg-white p-6 dark:border-slate-800 dark:bg-slate-900"><h3 className="font-bold text-[#292640] dark:text-white">AI preferences</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">AI actions run only when you request them. This helps control free-tier usage.</p><div className="mt-4 flex items-center justify-between gap-4"><div><b className="text-sm text-slate-800 dark:text-slate-100">AI provider</b><p className="text-xs text-slate-500">Groq · server-side API integration</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Configured via .env.local</span></div><div className="mt-4 flex items-center justify-between gap-4"><div><b className="text-sm text-slate-800 dark:text-slate-100">Email notifications</b><p className="text-xs text-slate-500">Preference saved locally; no email service connected.</p></div><input type="checkbox" checked={settings.emailUpdates} onChange={e => setSettings(s => ({...s,emailUpdates:e.target.checked}))} className="h-4 w-4 accent-violet-600"/></div></div><div className="rounded-[22px] border border-rose-200 bg-white p-6 dark:border-rose-900 dark:bg-slate-900"><h3 className="font-bold text-rose-700">Demo data</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Remove locally saved CareerPilot profile, skills, certificates, roadmap and settings from this browser.</p><button onClick={resetDemo} className="mt-4 rounded-xl border border-rose-200 px-4 py-3 text-xs font-bold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:hover:bg-rose-950">Reset demo data</button></div></section> : <ModuleWorkspace active={active} jobs={jobs} skills={skills} setSkills={setSkills} certificates={certificates} setCertificates={setCertificates} profile={profile} setProfile={setProfile} analysis={analysis} setAnalysis={setAnalysis} search={search}/>}
+        </div> : active === "Settings" ? <section className="mx-auto max-w-3xl space-y-5"><div><h2 className="text-xl font-bold text-[#292640] dark:text-white">Settings</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage appearance, AI preferences and local demo data.</p></div><div className="rounded-[22px] border border-[#eceaf3] bg-white p-6 dark:border-slate-800 dark:bg-slate-900"><h3 className="font-bold text-[#292640] dark:text-white">Appearance</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Choose the interface theme.</p><div className="mt-4 grid grid-cols-2 gap-3"><button onClick={() => setSettings(s => ({...s,theme:"light"}))} className={"rounded-xl border p-4 text-left transition " + (!dark ? "border-violet-500 bg-violet-50 dark:bg-violet-950" : "border-slate-200 dark:border-slate-700")}><Sun size={18}/><b className="mt-2 block text-sm">Light mode</b><small className="text-xs text-slate-500">Bright workspace</small></button><button onClick={() => setSettings(s => ({...s,theme:"dark"}))} className={"rounded-xl border p-4 text-left transition " + (dark ? "border-violet-500 bg-violet-950/40" : "border-slate-200 dark:border-slate-700")}><Moon size={18}/><b className="mt-2 block text-sm">Dark mode</b><small className="text-xs text-slate-500">Low-light workspace</small></button></div></div><div className="rounded-[22px] border border-[#eceaf3] bg-white p-6 dark:border-slate-800 dark:bg-slate-900"><h3 className="font-bold text-[#292640] dark:text-white">AI preferences</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">AI actions run only when you request them. This helps control free-tier usage.</p><div className="mt-4 flex items-center justify-between gap-4"><div><b className="text-sm text-slate-800 dark:text-slate-100">AI provider</b><p className="text-xs text-slate-500">Groq · server-side API integration</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Configured via .env.local</span></div><div className="mt-4 flex items-center justify-between gap-4"><div><b className="text-sm text-slate-800 dark:text-slate-100">Email notifications</b><p className="text-xs text-slate-500">Preference saved locally; no email service connected.</p></div><input type="checkbox" checked={settings.emailUpdates} onChange={e => setSettings(s => ({...s,emailUpdates:e.target.checked}))} className="h-4 w-4 accent-violet-600"/></div></div><div className="rounded-[22px] border border-rose-200 bg-white p-6 dark:border-rose-900 dark:bg-slate-900"><h3 className="font-bold text-rose-700">Demo data</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Remove locally saved CareerPilot profile, skills, certificates, roadmap and settings from this browser.</p><button onClick={resetDemo} className="mt-4 rounded-xl border border-rose-200 px-4 py-3 text-xs font-bold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:hover:bg-rose-950">Reset demo data</button></div></section> : <ModuleWorkspace active={active} jobs={jobs} skills={skills} setSkills={setSkills} certificates={certificates} setCertificates={setCertificates} profile={profile} setProfile={setProfile} analysis={analysis} setAnalysis={setAnalysis} search={search} jobListings={jobListings} savedJobIds={savedJobIds} setSavedJobIds={setSavedJobIds} onNavigate={navigate}/>}
       </div>
     </main>
   </div>;
