@@ -17,14 +17,17 @@ export default function AiAssistantPanel({ task, payload, title, description, bu
       const response = await fetch("/api/ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task, payload })
+        body: JSON.stringify({ task, payload }),
+        signal: AbortSignal.timeout(30000)
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "AI request failed.");
       setResult(data.result || "");
       setModel(data.model || "Gemini");
     } catch (err) {
-      setError(err.message || "Could not complete the AI request.");
+      setError(err.name === "TimeoutError" || err.name === "AbortError"
+        ? "This AI request took too long. Please try again in a moment."
+        : err.message || "Could not complete the AI request.");
     } finally {
       setLoading(false);
     }
