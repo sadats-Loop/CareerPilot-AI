@@ -92,18 +92,29 @@ export default function HomePage() {
     {sidebar}
     {mobile && <button aria-label="Dismiss navigation" onClick={() => setMobile(false)} className="fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-[2px] lg:hidden"/>}
     <main className="min-h-screen">
-      <header className="sticky top-0 z-20 flex h-[82px] items-center justify-between border-b border-[#eeedf4]/90 bg-white/85 px-4 backdrop-blur-2xl dark:border-slate-800 dark:bg-[#11111d]/90 sm:px-7">
-        <div className="flex min-w-0 shrink-0 items-center gap-3">
-          <button aria-label="Open navigation" onClick={() => setMobile(true)} className="rounded-xl p-2.5 text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-slate-800"><Menu size={19}/></button>
-          
-          <div className="min-w-0"><p className="truncate text-[13px] font-bold tracking-[.13em] text-[#aaa7ba]">CAREERPILOT / {active.toUpperCase()}</p><h1 className="truncate text-[15px] font-bold tracking-tight text-[#292640] dark:text-white">{active === "Overview" ? "Your learning overview" : active}</h1></div>
+      <header className="sticky top-0 z-30 border-b border-[#eae7f3] bg-white/95 shadow-[0_8px_28px_rgba(35,25,80,.045)] backdrop-blur-2xl dark:border-slate-800/90 dark:bg-[#10101b]/95">
+        <div className="flex min-h-[76px] items-center justify-between gap-4 px-4 sm:px-7">
+          <div className="flex min-w-0 items-center gap-3">
+            <button aria-label="Open navigation" onClick={() => setMobile(true)} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition hover:border-violet-200 hover:bg-violet-50 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"><Menu size={19}/></button>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br from-[#6958d8] via-[#7764e8] to-[#a18af7] text-white shadow-[0_5px_14px_rgba(105,88,216,.28)]"><Sparkles size={19}/></div>
+            <div className="min-w-0"><p className="truncate text-[10px] font-extrabold tracking-[.2em] text-[#8d82c7] dark:text-violet-300">CAREERPILOT AI</p><h1 className="truncate text-[15px] font-bold tracking-tight text-[#292640] dark:text-white">{active === "Overview" ? "Career workspace" : active}</h1></div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <label className="hidden w-[210px] items-center gap-2.5 rounded-xl border border-[#eeedf4] bg-[#fafafe] px-3 py-2.5 xl:flex dark:border-slate-700 dark:bg-slate-900"><Search size={15} className="shrink-0 text-slate-400"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search roles or skills..." className="min-w-0 w-full bg-transparent text-[12px] outline-none dark:text-white"/></label>
+            <span className="hidden rounded-lg border border-violet-100 bg-violet-50 px-2.5 py-2 text-[10px] font-extrabold tracking-[.12em] text-violet-700 sm:inline-flex dark:border-violet-900 dark:bg-violet-950/60 dark:text-violet-300">DEMO</span>
+            <button aria-label="Notifications (demo)" title="Notifications (demo)" className="relative rounded-xl border border-[#eeedf4] bg-white p-2.5 text-slate-500 shadow-sm transition hover:border-violet-200 hover:bg-violet-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"><Bell size={16}/><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-violet-500 ring-2 ring-white dark:ring-slate-900"/></button>
+            <button aria-label="Toggle color theme" onClick={() => setSettings(s => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }))} className="rounded-xl border border-[#eeedf4] bg-white p-2.5 text-slate-500 shadow-sm transition hover:border-violet-200 hover:bg-violet-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">{dark ? <Sun size={16}/> : <Moon size={16}/>}</button>
+          </div>
         </div>
-        <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 items-center justify-center gap-1 overflow-x-auto px-2 lg:flex"><div className="flex items-center gap-1 rounded-2xl border border-[#efedf6] bg-[#f8f7fc] p-1 dark:border-slate-800 dark:bg-slate-950/70">{navGroups.flatMap(group=>group.items).map(([name,Icon])=><button key={name} onClick={()=>navigate(name)} className={"inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-all " + (active===name ? "bg-white text-violet-700 shadow-sm dark:bg-slate-800 dark:text-violet-300" : "text-slate-500 hover:bg-white/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white")}><Icon size={13}/><span>{name}</span></button>)}</div></nav>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <label className="hidden w-[190px] items-center gap-2.5 rounded-xl border border-[#eeedf4] bg-[#fafafe] px-3 py-2.5 2xl:flex dark:border-slate-700 dark:bg-slate-900"><Search size={15} className="shrink-0 text-slate-400"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search roles or skills..." className="min-w-0 w-full bg-transparent text-[13px] outline-none dark:text-white"/></label>
-          <button aria-label="Notifications (demo)" title="Notifications (demo)" className="relative rounded-xl border border-[#eeedf4] p-2.5 text-slate-500 hover:bg-[#f7f6fb] dark:border-slate-700 dark:hover:bg-slate-800"><Bell size={16}/><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-violet-500"/></button>
-          <button aria-label="Toggle color theme" onClick={() => setSettings(s => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }))} className="rounded-xl border border-[#eeedf4] p-2.5 text-slate-500 transition hover:border-violet-200 hover:bg-violet-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">{dark ? <Sun size={16}/> : <Moon size={16}/>}</button>
-          <span className="hidden rounded-lg bg-[#f0edff] px-3 py-2 text-[13px] font-extrabold tracking-wide text-[#6d5bd7] sm:inline dark:bg-violet-950 dark:text-violet-300">DEMO WORKSPACE</span>
+        <div className="hidden border-t border-[#f0eef6] px-4 py-2.5 lg:block dark:border-slate-800 sm:px-7">
+          <nav aria-label="Main navigation" className="mx-auto flex max-w-[1480px] items-center gap-2 overflow-x-auto pb-0.5">
+            {navGroups.map((group,index)=><div key={group.label} className="flex shrink-0 items-center gap-2">
+              {index>0 && <span className="mx-1 h-7 w-px bg-[#e9e6f1] dark:bg-slate-700"/>}
+              <div className="flex items-center gap-1.5">
+                {group.items.map(([name,Icon])=><button key={name} onClick={()=>navigate(name)} aria-current={active===name ? "page" : undefined} className={"group relative inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-[12px] font-bold transition-all duration-200 " + (active===name ? "bg-gradient-to-r from-[#eeeaff] to-[#f6f2ff] text-[#5c49c8] shadow-[inset_0_0_0_1px_rgba(112,91,220,.13),0_3px_10px_rgba(83,65,160,.07)] dark:from-violet-500/20 dark:to-indigo-500/10 dark:text-violet-200 dark:shadow-[inset_0_0_0_1px_rgba(167,139,250,.22)]" : "text-slate-500 hover:bg-[#f7f5fc] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-white")}><Icon size={15} strokeWidth={active===name ? 2.4 : 1.9}/><span>{name}</span>{active===name && <span className="absolute -bottom-[11px] left-3 right-3 h-[2px] rounded-full bg-gradient-to-r from-violet-500 to-indigo-400"/>}</button>)}
+              </div>
+            </div>)}
+          </nav>
         </div>
       </header>
       <div className="mx-auto max-w-[1480px] p-4 sm:p-7 lg:p-8">
