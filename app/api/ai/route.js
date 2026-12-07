@@ -103,12 +103,23 @@ function courseSearchUrl(platform, query) {
     : `https://www.udemy.com/courses/search/?q=${q}`;
 }
 
+export async function GET() {
+  const apiKeyConfigured = Boolean(process.env.GROQ_API_KEY?.trim());
+  return NextResponse.json({
+    provider: "Groq",
+    configured: apiKeyConfigured,
+    model: process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b",
+    status: apiKeyConfigured ? "API key is present in this deployment." : "GROQ_API_KEY is missing from this deployment's environment variables."
+  });
+}
+
 export async function POST(request) {
   if (Number(request.headers.get("content-length") || 0) > 25_000) {
     return NextResponse.json({ error: "Request is too large. Shorten the submitted text." }, { status: 413 });
   }
   if (isRateLimited(request)) return NextResponse.json({ error: "AI request limit reached. Wait one minute before trying again." }, { status: 429 });
-  if (!process.env.GROQ_API_KEY) return NextResponse.json({ error: "Groq is not configured. Add GROQ_API_KEY to .env.local and restart the server." }, { status: 503 });
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey) return NextResponse.json({ error: "Groq is not configured for this deployment. Add GROQ_API_KEY in your Vercel project under Settings → Environment Variables, then redeploy. For local development, use .env.local." }, { status: 503 });
 
   let body;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
@@ -120,12 +131,12 @@ export async function POST(request) {
 
   const prompt = buildPrompt(task, payload);
   if (!prompt || prompt.length > MAX_TEXT_LENGTH + 10_000) return NextResponse.json({ error: "Submitted content is empty or too large." }, { status: 413 });
-  const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+  const model = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
   let response;
   try {
     response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
         model,
         messages: [
