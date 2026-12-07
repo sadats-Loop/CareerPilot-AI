@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Sparkles, LoaderCircle, AlertCircle, CheckCircle2, ExternalLink, GraduationCap, Target } from "lucide-react";
 
-export default function AiAssistantPanel({ task, payload, title, description, buttonLabel = "Analyze with Groq", onComplete }) {
+export default function AiAssistantPanel({ task, payload, title, description, buttonLabel = "Analyze with Groq", onComplete, disabled = false }) {
   const [result, setResult] = useState("");
   const [analysis, setAnalysis] = useState(null);
   const [error, setError] = useState("");
@@ -36,7 +36,7 @@ export default function AiAssistantPanel({ task, payload, title, description, bu
       <div className="min-w-0 flex-1"><h4 className="text-sm font-bold text-slate-900 dark:text-white">{title}</h4><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{description}</p></div>
       <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[13px] font-bold uppercase tracking-wide text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Groq AI</span>
     </div>
-    <button onClick={runAnalysis} disabled={loading} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
+    <button onClick={runAnalysis} disabled={loading || disabled} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
       {loading ? <LoaderCircle size={15} className="animate-spin"/> : <Sparkles size={15}/>}
       {loading ? "Analyzing your profile..." : buttonLabel}
     </button>
