@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocalStorageState } from "../lib/use-local-storage";
 import AiAssistantPanel from "./AiAssistantPanel";
-import { Award, BookOpen, FileText, Plus, Trash2, UserRound } from "lucide-react";
+import { Award, BookOpen, FileText, Plus, Trash2, UserRound, UploadCloud, FileCheck2, Download, Printer, Sparkles, AlertCircle, CheckCircle2 } from "lucide-react";
 
 const initialTasks = [
   { title: "Build a React project with reusable components", skill: "React", priority: "High", done: false },
@@ -17,6 +17,11 @@ export default function ModuleWorkspace({ active, jobs, skills, setSkills, certi
   const [newCertificate, setNewCertificate] = useState({ name: "", issuer: "", skill: "", date: "" });
   const [tasks, setTasks] = useLocalStorageState("careerpilot-demo-roadmap", initialTasks);
   const [resumeText, setResumeText] = useState("");
+  const [resumeFile, setResumeFile] = useState(null);
+  const [resumeLoading, setResumeLoading] = useState(false);
+  const [resumeError, setResumeError] = useState("");
+  const [resumeNotice, setResumeNotice] = useState("");
+  const [atsResume, setAtsResume] = useState("");
   const [answers, setAnswers] = useState(["", "", ""]);
   const panel = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900";
   const muted = "text-xs leading-5 text-slate-500 dark:text-slate-400";
@@ -70,7 +75,47 @@ export default function ModuleWorkspace({ active, jobs, skills, setSkills, certi
 
   if (active === "Mock Interview") return <section className={panel}><h3 className="font-bold text-slate-900 dark:text-white">Technical mock interview</h3><p className={muted}>Answer these prompts and receive AI coaching feedback.</p>{["Explain the difference between let, const and var in JavaScript.","How does React manage component state?","How would you handle loading and error states when calling an API?"].map((q,i)=><label key={q} className="mt-5 block text-xs font-semibold text-slate-700 dark:text-slate-200">Question {i+1}: {q}<textarea className={field} rows={3} value={answers[i]} onChange={e=>setAnswers(current=>current.map((a,index)=>index===i?e.target.value:a))} placeholder="Write your answer..."/></label>)}<AiAssistantPanel task="interview-evaluation" title="Evaluate my interview answers" description="Get feedback on correctness, clarity, completeness and examples. Scores are coaching indicators, not hiring predictions." payload={{targetRole:profile.targetRole,answers:["Explain the difference between let, const and var in JavaScript.","How does React manage component state?","How would you handle loading and error states when calling an API?"].map((question,i)=>({question,answer:answers[i]})).filter(a=>a.answer.trim())}}/></section>;
 
-  if (active === "Resume Analyzer") return <section className={panel}><div className="flex items-center gap-3"><FileText className="text-indigo-600"/><div><h3 className="font-bold text-slate-900 dark:text-white">AI resume review</h3><p className={muted}>Paste anonymized resume text for role-specific feedback.</p></div></div><textarea className={field+" mt-5"} rows={10} value={resumeText} onChange={e=>setResumeText(e.target.value)} placeholder="Paste resume text here. Remove phone number, address and other personal contact details first."/><AiAssistantPanel task="resume-review" title="Review my resume with Groq" description="Get evidence-focused feedback, gaps and prioritized improvements. Resume text is sent to Groq only when you request the review." payload={{targetRole:profile.targetRole,skills,resumeText}}/></section>;
+  async function uploadResume(file) {
+    setResumeError(""); setResumeNotice(""); setResumeFile(file || null);
+    if (!file) return;
+    const ext = file.name.toLowerCase().split(".").pop();
+    if (!["pdf","docx"].includes(ext)) { setResumeError("Please select a PDF or DOCX file."); setResumeFile(null); return; }
+    if (file.size > 8 * 1024 * 1024) { setResumeError("File is too large. Maximum size is 8 MB."); setResumeFile(null); return; }
+    setResumeLoading(true);
+    try {
+      const form = new FormData(); form.append("file", file);
+      const response = await fetch("/api/resume/parse", { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not read this file.");
+      setResumeText(data.text);
+      setResumeNotice("Resume text extracted successfully. You can review or edit it below.");
+    } catch (error) { setResumeError(error.message || "Resume upload failed."); }
+    finally { setResumeLoading(false); }
+  }
+  function downloadAtsResume() {
+    if (!atsResume) return;
+    const blob = new Blob([atsResume], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob); const link = document.createElement("a");
+    link.href = url; link.download = "CareerPilot-ATS-Resume.txt"; link.click(); URL.revokeObjectURL(url);
+  }
+
+  if (active === "Resume Analyzer") return <div className="space-y-6">
+    <section className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#252044] via-[#51439a] to-[#806ee1] p-6 text-white shadow-xl shadow-violet-200/40 dark:shadow-none sm:p-8"><div className="absolute -right-16 -top-24 h-72 w-72 rounded-full border-[28px] border-white/[.07]"/><div className="relative max-w-2xl"><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider"><Sparkles size={13}/> CareerPilot resume studio</span><h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">Turn your resume into an ATS-ready story.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-violet-100">Upload your existing CV, get evidence-based feedback, then build a clear, recruiter-readable version tailored to your target role.</p><div className="mt-4 flex flex-wrap gap-2 text-[10px] font-semibold text-white/90"><span className="rounded-full bg-white/10 px-3 py-1.5">PDF & DOCX</span><span className="rounded-full bg-white/10 px-3 py-1.5">AI resume review</span><span className="rounded-full bg-white/10 px-3 py-1.5">ATS-friendly rewrite</span></div></div></section>
+
+    <section className={panel}>
+      <div className="flex flex-wrap items-start justify-between gap-3"><div className="flex items-center gap-3"><span className="rounded-xl bg-violet-50 p-3 text-violet-700 dark:bg-violet-950 dark:text-violet-300"><UploadCloud size={22}/></span><div><h3 className="text-lg font-bold text-slate-900 dark:text-white">1. Upload your current resume</h3><p className={muted}>Choose a text-based PDF or DOCX file. Maximum 8 MB.</p></div></div>{resumeFile && <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"><FileCheck2 size={13}/> File selected</span>}</div>
+      <label className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-violet-200 bg-violet-50/50 px-5 py-8 text-center transition hover:border-violet-400 hover:bg-violet-50 dark:border-violet-900 dark:bg-violet-950/20 dark:hover:bg-violet-950/40"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-violet-700 shadow-sm dark:bg-slate-900 dark:text-violet-300"><UploadCloud size={23}/></span><b className="mt-3 text-sm text-slate-800 dark:text-white">{resumeLoading ? "Reading your resume..." : "Choose a resume file"}</b><span className="mt-1 text-xs text-slate-500 dark:text-slate-400">Click to browse · PDF or DOCX</span><input type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only" disabled={resumeLoading} onChange={e=>uploadResume(e.target.files?.[0])}/></label>
+      {resumeFile && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-700"><span className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200"><FileText size={15} className="shrink-0 text-violet-600"/><span className="truncate">{resumeFile.name}</span><span className="text-slate-400">({(resumeFile.size/1024).toFixed(0)} KB)</span></span><button onClick={()=>{setResumeFile(null);setResumeText("");setResumeNotice("");setAtsResume("");}} className="text-xs font-bold text-rose-600">Remove</button></div>}
+      {resumeLoading && <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-violet-100 dark:bg-slate-800"><div className="h-full w-2/3 animate-pulse rounded-full bg-violet-600"/></div>}
+      {resumeError && <p role="alert" className="mt-3 flex items-center gap-2 text-xs font-medium text-rose-600"><AlertCircle size={14}/>{resumeError}</p>}
+      {resumeNotice && <p role="status" className="mt-3 flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-300"><CheckCircle2 size={14}/>{resumeNotice}</p>}
+      <div className="mt-5"><label className="text-sm font-semibold text-slate-800 dark:text-white">Extracted resume text <span className="font-normal text-slate-400">· editable</span><textarea className={field+" mt-2"} rows={11} value={resumeText} onChange={e=>setResumeText(e.target.value)} placeholder="Your extracted resume text will appear here. You can also paste it manually."/></label><p className="mt-2 text-[10px] leading-5 text-slate-400">The selected file is processed by this app's server for text extraction. Raw resume text is not saved in localStorage. It is sent to the AI provider only when you request analysis or rewriting. Consider removing personal contact details first.</p></div>
+    </section>
+
+    <section className={panel}><div className="flex items-center gap-3"><span className="rounded-xl bg-sky-50 p-3 text-sky-700 dark:bg-sky-950 dark:text-sky-300"><FileCheck2 size={21}/></span><div><h3 className="text-lg font-bold text-slate-900 dark:text-white">2. ATS resume analysis</h3><p className={muted}>Review structure, role alignment, evidence, keywords and improvement opportunities.</p></div></div><AiAssistantPanel task="resume-review" title="Analyze my resume" buttonLabel="Run ATS-focused review" description="Groq AI reviews the resume text you provide. Feedback is guidance, not a guarantee of passing any employer's ATS." payload={{targetRole:profile.targetRole,skills,resumeText}}/></section>
+
+    <section className={panel}><div className="flex flex-wrap items-start justify-between gap-3"><div className="flex items-center gap-3"><span className="rounded-xl bg-emerald-50 p-3 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><Sparkles size={21}/></span><div><h3 className="text-lg font-bold text-slate-900 dark:text-white">3. Build an ATS-friendly resume</h3><p className={muted}>Rewrite your original resume using a clean, single-column, text-first structure.</p></div></div><span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[9px] font-bold uppercase text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Editable output</span></div><AiAssistantPanel task="resume-builder" title="Create my ATS-friendly resume" buttonLabel="Generate ATS resume" description="The AI improves wording and organization but must preserve your real qualifications and experience." payload={{targetRole:profile.targetRole,skills,education:profile.education,projects:profile.projects||[],certificates,resumeText}} onComplete={setAtsResume}/>{atsResume && <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 dark:border-emerald-900 dark:bg-emerald-950/15"><div className="flex flex-wrap items-center justify-between gap-3"><div><h4 className="font-bold text-slate-900 dark:text-white">Your ATS-friendly resume</h4><p className="text-[10px] text-slate-500 dark:text-slate-400">Review every detail before using it.</p></div><div className="flex flex-wrap gap-2"><button onClick={downloadAtsResume} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><Download size={14}/> Download TXT</button><button onClick={()=>window.print()} className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold text-white hover:bg-violet-700"><Printer size={14}/> Print / Save PDF</button></div></div><textarea aria-label="Edit generated ATS resume" className={field+" mt-4 font-mono text-xs leading-6"} rows={22} value={atsResume} onChange={e=>setAtsResume(e.target.value)}/></div>}</section>
+  </div>;
 
   return <section className={panel}><div className="flex items-center gap-3"><BookOpen className="text-indigo-600"/><h3 className="font-bold text-slate-900 dark:text-white">CareerPilot workspace</h3></div><p className={muted}>Choose a workspace module from the navigation.</p></section>;
 }
