@@ -101,7 +101,8 @@ export async function POST(request) {
   }
 
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const fallbackModel = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+  const modelsToTry = [...new Set([model, fallbackModel])];
   const systemInstruction = [
     "You are CareerPilot AI, an educational career-readiness assistant for university students.",
     taskInstructions[task],
@@ -110,35 +111,49 @@ export async function POST(request) {
   ].join("\n\n");
 
   let response;
-  try {
-    response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": process.env.GEMINI_API_KEY
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.35, maxOutputTokens: 1200 }
-      }),
-      // Fail fast rather than keeping the user waiting through several long retries.
-      signal: AbortSignal.timeout(25000),
-      cache: "no-store"
-    });
-  } catch (error) {
-    const message = error?.name === "TimeoutError"
-      ? "Gemini took too long to respond. Please try again."
-      : "Could not reach Gemini. Check your connection and try again.";
-    return NextResponse.json({ error: message }, { status: 504 });
+  let data = {};
+  let activeModel = model;
+
+  for (let index = 0; index < modelsToTry.length; index += 1) {
+    activeModel = modelsToTry[index];
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent`;
+
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.35, maxOutputTokens: 1200 }
+        }),
+        signal: AbortSignal.timeout(20000),
+        cache: "no-store"
+      });
+    } catch (error) {
+      const message = error?.name === "TimeoutError"
+        ? `${activeModel} took too long to respond. Please try again.`
+        : "Could not reach Gemini. Check your connection and try again.";
+      return NextResponse.json({ error: message }, { status: 504 });
+    }
+
+    data = await response.json().catch(() => ({}));
+
+    // A 503 is a capacity/availability response. Try the configured fallback once.
+    if (response.status === 503 && index < modelsToTry.length - 1) {
+      console.warn(`[CareerPilot AI] ${activeModel} is unavailable (503); trying fallback model ${modelsToTry[index + 1]}.`);
+      continue;
+    }
+    break;
   }
 
-  const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const googleMessage = data?.error?.message || "Gemini request failed.";
-    // Keep provider diagnostics in the server terminal; never log or return the API key.
     console.error("[CareerPilot AI] Gemini provider error", {
-      model,
+      model: activeModel,
       httpStatus: response.status,
       errorCode: data?.error?.code || null,
       errorStatus: data?.error?.status || null,
@@ -149,7 +164,7 @@ export async function POST(request) {
       : response.status === 429
         ? "Gemini rate limit or quota reached. Wait a little and try again."
         : response.status >= 500
-          ? "Gemini is temporarily unavailable. Check the pnpm dev terminal for the provider error details."
+          ? "Gemini models are temporarily unavailable. Please try again shortly."
           : googleMessage;
     return NextResponse.json({ error: safeMessage }, { status: response.status >= 500 ? 503 : response.status });
   }
@@ -161,7 +176,7 @@ export async function POST(request) {
 
   return NextResponse.json({
     result: text,
-    model: data?.modelVersion || model,
+    model: data?.modelVersion || activeModel,
     usage: data?.usageMetadata ? {
       promptTokens: data.usageMetadata.promptTokenCount,
       responseTokens: data.usageMetadata.candidatesTokenCount
