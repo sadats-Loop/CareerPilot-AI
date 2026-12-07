@@ -7,7 +7,7 @@ CareerPilot AI is a student-focused capstone demonstration combining career prof
 - Next.js App Router with JavaScript, pnpm and Tailwind CSS v4.
 - Responsive dashboard shell with navigation for all eight modules.
 - Illustrative job and skill data, with visible demo-data disclosure.
-- Browser-local persistence for demo profile, skills, selected role, roadmap progress, interview answers and resume checklist result.
+
 - A reset control to clear CareerPilot demo data from the current browser.
 - Explainable deterministic scoring utilities in `lib/scoring.js`.
 - Initial Supabase PostgreSQL schema and Row Level Security policies in `supabase/schema.sql`.
