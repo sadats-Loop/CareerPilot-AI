@@ -64,18 +64,6 @@ function buildPrompt(task, payload) {
   }
 }
 
-function getOutputText(data) {
-  if (typeof data?.output_text === "string" && data.output_text.trim()) return data.output_text.trim();
-  const chunks = [];
-  for (const item of data?.output || []) {
-    if (item?.type !== "message") continue;
-    for (const part of item.content || []) {
-      if (part?.type === "output_text" && typeof part.text === "string") chunks.push(part.text);
-    }
-  }
-  return chunks.join("\n").trim();
-}
-
 export async function POST(request) {
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 25_000) {
@@ -84,8 +72,8 @@ export async function POST(request) {
   if (isRateLimited(request)) {
     return NextResponse.json({ error: "Too many AI requests. Wait one minute before trying again." }, { status: 429 });
   }
-  if (!process.env.XAI_API_KEY) {
-    return NextResponse.json({ error: "Grok is not configured. Add XAI_API_KEY to .env.local and restart the dev server." }, { status: 503 });
+  if (!process.env.GROQ_API_KEY) {
+    return NextResponse.json({ error: "Groq is not configured. Add GROQ_API_KEY to .env.local and restart the dev server." }, { status: 503 });
   }
 
   let body;
@@ -113,7 +101,7 @@ export async function POST(request) {
     return NextResponse.json({ error: "The submitted content is empty or too large. Shorten it and try again." }, { status: 413 });
   }
 
-  const model = process.env.XAI_MODEL || "grok-4.7";
+  const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
   const systemInstruction = [
     "You are CareerPilot AI, an educational career-readiness assistant for university students.",
     taskInstructions[task],
@@ -124,61 +112,61 @@ export async function POST(request) {
   let response;
   let data = {};
   try {
-    response = await fetch("https://api.x.ai/v1/responses", {
+    response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.XAI_API_KEY}`
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`
       },
       body: JSON.stringify({
         model,
-        input: [
+        messages: [
           { role: "system", content: systemInstruction },
           { role: "user", content: prompt }
         ],
-        reasoning: { effort: "low" },
-        max_output_tokens: 1400
+        temperature: 0.4,
+        max_completion_tokens: 1400
       }),
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(45000),
       cache: "no-store"
     });
   } catch (error) {
     const message = error?.name === "TimeoutError"
-      ? "Grok took too long to respond. Please try again."
-      : "Could not reach Grok. Check your connection and try again.";
+      ? "Groq took too long to respond. Please try again."
+      : "Could not reach Groq. Check your connection and try again.";
     return NextResponse.json({ error: message }, { status: 504 });
   }
 
   data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const providerMessage = data?.error?.message || "Grok request failed.";
-    console.error("[CareerPilot AI] xAI provider error", {
+    const providerMessage = data?.error?.message || "Groq request failed.";
+    console.error("[CareerPilot AI] Groq provider error", {
       model,
       httpStatus: response.status,
       errorType: data?.error?.type || null,
       message: providerMessage
     });
     const safeMessage = response.status === 401 || response.status === 403
-      ? "Grok rejected the API key. Check that your xAI API key is valid."
+      ? "Groq rejected the API key. Check that your GROQ_API_KEY is valid."
       : response.status === 429
-        ? "Grok API rate limit or account quota reached. Check your xAI Console usage and credits."
+        ? "Groq rate limit or free-tier quota reached. Wait before retrying or check your Groq Console limits."
         : response.status >= 500
-          ? "Grok is temporarily unavailable. Please try again shortly."
+          ? "Groq is temporarily unavailable. Please try again shortly."
           : providerMessage;
     return NextResponse.json({ error: safeMessage }, { status: response.status >= 500 ? 503 : response.status });
   }
 
-  const result = getOutputText(data);
+  const result = data?.choices?.[0]?.message?.content?.trim();
   if (!result) {
-    return NextResponse.json({ error: "Grok returned an empty response. Please try again." }, { status: 502 });
+    return NextResponse.json({ error: "Groq returned an empty response. Please try again." }, { status: 502 });
   }
 
   return NextResponse.json({
     result,
     model: data?.model || model,
     usage: data?.usage ? {
-      inputTokens: data.usage.input_tokens,
-      outputTokens: data.usage.output_tokens
+      inputTokens: data.usage.prompt_tokens,
+      outputTokens: data.usage.completion_tokens
     } : null
   });
 }
