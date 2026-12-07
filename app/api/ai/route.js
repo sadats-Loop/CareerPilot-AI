@@ -49,7 +49,7 @@ function buildPrompt(task, p) {
       weeklyStudyHours: Number(p.profile?.weeklyStudyHours) || 6,
       skills: list(p.skills, 40),
       certificates: list(p.certificates, 30).map((c) => ({ name: text(c.name, 120), issuer: text(c.issuer, 100), skill: text(c.skill, 80), date: text(c.date, 30) })),
-      projects: list(p.projects, 20)
+      projects: list(p.profile?.projects, 20)
     }),
     "CURATED JOB ROLES TO COMPARE AGAINST:",
     JSON.stringify(roles),
