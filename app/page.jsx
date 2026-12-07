@@ -7,7 +7,7 @@ import {
   Activity, ArrowRight, Award, BookOpen, BriefcaseBusiness, ChevronRight,
   FileText, GraduationCap, LayoutDashboard, Menu, MessageSquareText, Moon,
   Search, Settings, Sparkles, Sun, Target, UserRound, X, Zap, PanelLeftClose,
-  PanelLeftOpen, Bell, Clock3, MapPin, TrendingUp, Newspaper, CalendarDays, Building2, ArrowUpRight
+  PanelLeftOpen, Bell, Clock3, TrendingUp, Newspaper, CalendarDays, ArrowUpRight
 } from "lucide-react";
 
 const navGroups = [
