@@ -136,12 +136,20 @@ export async function POST(request) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const googleMessage = data?.error?.message || "Gemini request failed.";
+    // Keep provider diagnostics in the server terminal; never log or return the API key.
+    console.error("[CareerPilot AI] Gemini provider error", {
+      model,
+      httpStatus: response.status,
+      errorCode: data?.error?.code || null,
+      errorStatus: data?.error?.status || null,
+      message: googleMessage
+    });
     const safeMessage = response.status === 401 || response.status === 403
       ? "Gemini rejected the API key. Check that the key is valid and the Gemini API is enabled for its project."
       : response.status === 429
         ? "Gemini rate limit or quota reached. Wait a little and try again."
         : response.status >= 500
-          ? "Gemini is temporarily unavailable. Please try again shortly."
+          ? "Gemini is temporarily unavailable. Check the pnpm dev terminal for the provider error details."
           : googleMessage;
     return NextResponse.json({ error: safeMessage }, { status: response.status >= 500 ? 503 : response.status });
   }
