@@ -16,8 +16,8 @@ Deliver a polished academic capstone demonstration. Use browser local storage fo
 - [x] Interactive profile editing and skill proficiency management.
 - [x] Role-specific required-skill coverage assessment and skill-gap display.
 - [x] Task-based learning roadmap with completion tracking.
-- [x] Text-based mock interview practice with answer capture.
-- [x] Resume section keyword checklist (not AI evaluation).
+- [x] Text-based mock interview practice with answer capture and optional Gemini evaluation.
+- [x] Local resume section checklist plus optional Gemini-powered resume review.
 - [x] Browser local-storage persistence for profile, skills, selected role, roadmap tasks, interview progress/answers and resume checklist result.
 - [x] Resume text is not persisted; only the checklist result is stored.
 - [x] Header control to reset CareerPilot demo data in the current browser.
@@ -29,13 +29,14 @@ Deliver a polished academic capstone demonstration. Use browser local storage fo
 - [x] Server-side Gemini integration for resume review, mock-interview feedback, skill-gap coaching and four-week learning-roadmap generation.
 - [ ] Resume upload and actual document parsing.
 - [ ] Dashboard charts and broader end-to-end feature testing.
+- [ ] Add persistent, production-grade rate limiting and authenticated user sessions before public deployment.
 - [ ] Local lint/build and browser verification.
 
 ## Demo integrity and limitations
 - Local data is stored only in the current browser profile; it does not sync across devices or users.
 - Clearing browser site data can remove the demo records. Use the app's Reset demo data control to clear this app's records intentionally.
-- The readiness demo checks required-skill name coverage only; it does not validate proficiency, portfolio quality or employment outcomes.
-- The local resume checklist is a keyword check; optional Gemini resume review is a separate AI feature.
+- Readiness coverage averages self-assessed proficiency across the selected role's listed required skills; it does not validate practical ability, portfolio quality or employment outcomes.
+- The local resume checklist is a keyword check; optional Gemini resume review is a separate AI feature. Resume text is sent to Google only when the user explicitly requests the review.
 - Mock interview answers are stored locally and can be evaluated by Gemini when explicitly requested.
 - Sample roles, metrics and student information must be described as demo data.
 - Never expose Supabase service-role or Gemini keys to client code. Gemini requests run through the server-only `/api/ai` route.
