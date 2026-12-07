@@ -111,25 +111,21 @@ export async function POST(request) {
 
   let response;
   try {
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": process.env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.35, maxOutputTokens: 1800 }
-        }),
-        signal: AbortSignal.timeout(45000),
-        cache: "no-store"
-      });
-
-      if (response.ok || ![429, 500, 502, 503, 504].includes(response.status) || attempt === 2) break;
-      await new Promise((resolve) => setTimeout(resolve, 700 * (2 ** attempt)));
-    }
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.35, maxOutputTokens: 1200 }
+      }),
+      // Fail fast rather than keeping the user waiting through several long retries.
+      signal: AbortSignal.timeout(25000),
+      cache: "no-store"
+    });
   } catch (error) {
     const message = error?.name === "TimeoutError"
       ? "Gemini took too long to respond. Please try again."
