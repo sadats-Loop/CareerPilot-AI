@@ -9,7 +9,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
-body { margin: 0; font-family: Arial, Helvetica, sans-serif; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f7f7fb; }\n.dark body { background: #0c0c15; }\nbutton, a { transition-timing-function: cubic-bezier(.2,.7,.2,1); }\n::selection { background: #e7e1ff; color: #43358f; }
 button,a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 ::selection { background: #e0e7ff; color: #3730a3; }
