@@ -21,13 +21,13 @@ CareerPilot AI is a student-focused capstone demonstration combining career prof
 
 1. Create a Gemini API key in Google AI Studio.
 2. Copy `.env.example` to `.env.local`.
-3. Add your key to `GEMINI_API_KEY` and keep `GEMINI_MODEL=gemini-3.8-flash` (or set a model available to your API project).
+3. Add your key to `GEMINI_API_KEY`. The default primary model is `gemini-3.8-flash`; `GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite` is used once if the primary model returns HTTP 503. Both model names can be changed to models available to your API project.
 4. Restart the dev server after changing environment variables.
 5. Use the Gemini AI panels inside Resume Analyzer, Mock Interview, Skill Gap Analysis and Learning Roadmap.
 
 The key is read only by `app/api/ai/route.js`; it is never sent to the browser. Do not commit `.env.local` or paste your key into chat, source code, screenshots or GitHub. AI requests are sent to Google only when a user explicitly clicks an AI action. Resume text is not saved by this app, but it is transmitted to Gemini for the requested review.
 
-If the key is missing or the provider is unavailable, the interface shows an error; it does not pretend that a live AI analysis occurred. The app retries transient rate-limit and server errors with short backoff.
+If the key is missing or the provider is unavailable, the interface shows an error; it does not pretend that a live AI analysis occurred. The app makes one fallback attempt with the configured Flash-Lite model when the primary model returns HTTP 503 (temporary provider unavailability). It does not repeatedly retry quota/rate-limit errors.
 
 ## Run locally
 ```bash
