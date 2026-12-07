@@ -1,22 +1,37 @@
 # CareerPilot AI
 **AI-Powered Career Readiness and Industry-Academia Collaboration Platform**
 
-CareerPilot AI is a student-focused capstone demonstration combining career profile management, job matching, readiness assessment, skill-gap insights, learning guidance, mock interviews, resume feedback and progress monitoring.
+CareerPilot AI is a student-focused capstone demo centered on a continuously updated student career profile. Students maintain technical skills, self-assessed proficiency, certificates and project evidence; the platform compares that profile with curated job-role requirements and uses Groq AI to explain gaps and recommend next learning steps.
 
-## Current implementation
-- Next.js App Router with JavaScript, pnpm and Tailwind CSS v4.
-- Responsive dashboard shell with navigation for all eight modules.
-- Illustrative job and skill data, with visible demo-data disclosure.
+## Core workflow
+1. Update profile, target role, weekly study time, technical skills, certificates and project evidence.
+2. Compare the profile with the curated sample job-role dataset.
+3. Request an AI profile analysis to receive best-fit role explanations, prioritized skill/evidence gaps and practical next steps.
+4. Discover learning options through official Coursera and Udemy search links generated from the AI's skill recommendations.
+5. Track learning tasks and return to update the profile as new skills and certificates are earned.
 
-- A reset control to clear CareerPilot demo data from the current browser.
-- Explainable deterministic scoring utilities in `lib/scoring.js`.
-- Initial Supabase PostgreSQL schema and Row Level Security policies in `supabase/schema.sql`.
+Course links intentionally open official platform search results for the recommended topic rather than fabricated direct course URLs. Users should check the course's current syllabus, availability, language, reviews and price before enrolling.
 
-## Planned stack
-- Supabase Auth, PostgreSQL and Storage
-- Next.js Route Handlers for secure server-side integrations
-- Gemini API for qualitative AI feedback (optional, server-side only)
-- Recharts for dashboard visualizations
+## Implemented modules
+- Career overview and profile coverage
+- Student profile, skills, proficiency, certificates and project evidence
+- Curated job matches and readiness comparison
+- AI profile analysis and skill-gap coaching
+- Four-week AI learning roadmap and task tracking
+- Technical mock interview evaluation
+- AI resume feedback
+- Working settings page with persistent light/dark mode and local preferences
+
+## Stack
+- Next.js App Router, JavaScript, pnpm, Tailwind CSS v4, Lucide React
+- Groq Chat Completions API through a server-only Next.js Route Handler
+- Browser localStorage for temporary demo persistence
+- Supabase schema retained as the planned post-demo database milestone
+
+## Groq configuration
+Copy `.env.example` to `.env.local`, add `GROQ_API_KEY`, and keep the key server-side. The default model is `openai/gpt-oss-120b`; change `GROQ_MODEL` only to a model currently available to your account. Restart the dev server after editing environment variables. Groq free-tier usage is subject to model-specific limits and is not unlimited.
+
+AI calls are user-initiated to avoid unexpected API usage. Profile skills, certificate metadata and project descriptions are sent to Groq when profile analysis is requested. Resume text is sent only when the user requests resume review. Do not submit sensitive personal information. Never commit `.env.local`.
 
 ## Run locally
 ```bash
@@ -25,26 +40,13 @@ pnpm dev
 ```
 Open http://localhost:3000.
 
-## Demo storage (temporary)
-- The current presentation build uses browser `localStorage` so demo changes survive refreshes on the same browser.
-- This is not authentication, a database or cloud sync. Data stays in that browser profile and is not shared across devices.
-- Pasted resume text is deliberately not saved; only the checklist result is stored.
-- Use **Reset demo data** in the app header to clear CareerPilot's local demo records from this browser.
+## Demo limitations
+- Profile and settings data are stored in the current browser only; there is no authentication or cloud sync in this demo.
+- Job roles and requirements are curated sample data, not live vacancies or verified employer specifications.
+- Proficiency is self-assessed. Coverage scores are explainable indicators, not validated employment predictions.
+- Course recommendations are AI-generated suggestions. The app links to official platform search results, not a guarantee that a specific course exists, is free or is suitable.
+- AI responses can be inaccurate. Verify course details and technical guidance.
+- The email notification preference is a local UI preference only; no email delivery service is connected.
 
-## Supabase setup
-1. Create a Supabase project.
-2. Run `supabase/schema.sql` in the Supabase SQL Editor.
-3. Configure the environment variables in `.env.local` using `.env.example`.
-4. The service-role and Gemini keys must never be exposed to client-side code.
-
-## Eight modules
-1. Student Profile & Skill Management
-2. AI-Powered Job Matching
-3. Job Readiness Check
-4. AI Skill Gap Analysis
-5. Personalized Learning Roadmap
-6. AI Mock Interview System
-7. AI Resume Analyzer
-8. Career Readiness Dashboard
-
-Scores are guidance indicators, not validated predictions of employment success. Demo records must remain clearly identified as sample data.
+## Supabase
+The initial schema is in `supabase/schema.sql`. Auth, persistent profile storage, certificates and cross-device synchronization remain future implementation work.
