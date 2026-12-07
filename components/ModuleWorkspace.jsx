@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocalStorageState } from "../lib/use-local-storage";
 import AiAssistantPanel from "./AiAssistantPanel";
-import { Award, BookOpen, FileText, Plus, Trash2, UserRound, UploadCloud, FileCheck2, Download, Printer, Sparkles, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Award, BookOpen, FileText, Plus, Trash2, UserRound, UploadCloud, FileCheck2, Download, Printer, Sparkles, AlertCircle, CheckCircle2, BriefcaseBusiness, Bookmark, BookmarkCheck, MapPin, CalendarDays, Clock3, ArrowUpRight, Search } from "lucide-react";
 
 const initialTasks = [
   { title: "Build a React project with reusable components", skill: "React", priority: "High", done: false },
@@ -12,7 +12,7 @@ const initialTasks = [
   { title: "Publish a project with a clear README", skill: "Git & GitHub", priority: "Medium", done: false }
 ];
 
-export default function ModuleWorkspace({ active, jobs, skills, setSkills, certificates, setCertificates, profile, setProfile, analysis, setAnalysis, search = "" }) {
+export default function ModuleWorkspace({ active, jobs, skills, setSkills, certificates, setCertificates, profile, setProfile, analysis, setAnalysis, search = "", jobListings = [], savedJobIds = [], setSavedJobIds = () => {}, onNavigate = () => {} }) {
   const [newSkill, setNewSkill] = useState("");
   const [newCertificate, setNewCertificate] = useState({ name: "", issuer: "", skill: "", date: "" });
   const [tasks, setTasks] = useLocalStorageState("careerpilot-demo-roadmap", initialTasks);
@@ -36,6 +36,31 @@ export default function ModuleWorkspace({ active, jobs, skills, setSkills, certi
     if (!newCertificate.name.trim()) return;
     setCertificates((current) => [...current, { ...newCertificate, id: crypto.randomUUID() }]);
     setNewCertificate({ name: "", issuer: "", skill: "", date: "" });
+  }
+
+  const toggleSavedJob = (jobId) => setSavedJobIds(current => current.includes(jobId) ? current.filter(id => id !== jobId) : [...current, jobId]);
+
+  if (active === "Job Listings" || active === "Saved Jobs") {
+    const sourceJobs = active === "Saved Jobs" ? jobListings.filter(job => savedJobIds.includes(job.id)) : jobListings;
+    const visibleJobs = sourceJobs.filter(job => !search || [job.title, job.company, job.location, job.type, ...job.skills].join(" ").toLowerCase().includes(search.toLowerCase()));
+    return <div className="space-y-5">
+      <section className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#28234f] via-[#51449b] to-[#806fe0] p-6 text-white shadow-[0_18px_50px_rgba(80,65,160,.14)] sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10"/><div className="pointer-events-none absolute -right-4 -top-8 h-48 w-48 rounded-full border border-white/10"/>
+        <div className="relative flex flex-wrap items-end justify-between gap-5">
+          <div className="max-w-2xl"><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.16em] text-violet-100"><BriefcaseBusiness size={13}/> Career opportunities · sample feed</span><h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">{active === "Saved Jobs" ? "Your saved opportunities" : "Find your next opportunity"}</h2><p className="mt-2 max-w-xl text-sm leading-6 text-violet-100/90">{active === "Saved Jobs" ? "Keep interesting roles in one place and return to them when you're ready." : "Explore curated example listings, review skill requirements and compare each role with your career profile."}</p></div>
+          <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur"><p className="text-2xl font-bold">{visibleJobs.length}</p><p className="text-[10px] font-bold uppercase tracking-[.14em] text-violet-100">{active === "Saved Jobs" ? "Saved roles" : "Example listings"}</p></div>
+        </div>
+      </section>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-bold text-slate-900 dark:text-white">{active === "Saved Jobs" ? "Saved jobs" : "Recently added opportunities"}</h3><p className={muted}>Company, role, location, skills and application deadline.</p></div><span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.12em] text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">Demo listings · not live vacancies</span></div>
+      {visibleJobs.length ? <div className="grid gap-4 xl:grid-cols-2">{visibleJobs.map(job => {
+        const saved = savedJobIds.includes(job.id);
+        const initials = job.company.split(/\\s+/).map(part => part[0]).join("").slice(0,2).toUpperCase();
+        return <article key={job.id} className="group rounded-[22px] border border-slate-200 bg-white p-5 shadow-[0_5px_22px_rgba(38,31,77,.035)] transition-all duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-[0_16px_36px_rgba(70,54,145,.10)] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-violet-800 dark:hover:shadow-none">
+          <div className="flex items-start gap-3"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-indigo-100 text-sm font-extrabold text-violet-700 dark:from-violet-950 dark:to-indigo-950 dark:text-violet-200">{initials}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="text-base font-bold text-slate-900 dark:text-white">{job.title}</h4><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{job.company}</p></div><button onClick={() => toggleSavedJob(job.id)} aria-label={saved ? "Remove saved job" : "Save job"} title={saved ? "Remove from saved jobs" : "Save job"} className={"rounded-xl border p-2.5 transition " + (saved ? "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-200" : "border-slate-200 text-slate-400 hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:hover:bg-violet-950/30")} >{saved ? <BookmarkCheck size={17}/> : <Bookmark size={17}/>}</button></div><div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400"><span className="inline-flex items-center gap-1.5"><MapPin size={13}/>{job.location}</span><span className="inline-flex items-center gap-1.5"><BriefcaseBusiness size={13}/>{job.type} · {job.workplace}</span></div><div className="mt-3 flex flex-wrap gap-1.5">{job.skills.map(skill => <span key={skill} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{skill}</span>)}</div><div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs font-semibold text-slate-800 dark:text-slate-100">{job.salary}</p><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400"><span className="inline-flex items-center gap-1"><Clock3 size={11}/>Posted {job.posted}</span><span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-300"><CalendarDays size={11}/>Deadline {job.deadline}</span></div></div><button onClick={() => onNavigate("Job Readiness")} className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-violet-700">{active === "Saved Jobs" ? "Check readiness" : "Check role fit"}<ArrowUpRight size={13}/></button></div><p className="mt-3 text-[11px] leading-4 text-slate-400">{job.description}</p></div></div>
+        </article>;
+      })}</div> : <section className={panel+" py-12 text-center"}><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300"><Bookmark size={22}/></span><h3 className="mt-4 font-bold text-slate-900 dark:text-white">{active === "Saved Jobs" ? "No saved jobs yet" : "No matching listings"}</h3><p className={muted+" mx-auto mt-2 max-w-md"}>{active === "Saved Jobs" ? "Save interesting opportunities from Job Listings and they'll appear here." : "Try another keyword in the search box."}</p>{active === "Saved Jobs" && <button onClick={() => onNavigate("Job Listings")} className="mt-4 rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-bold text-white">Browse job listings</button>}</section>}
+      <p className="text-center text-[11px] text-slate-400">Academic demo data only. These example listings do not represent confirmed vacancies and have no live application destination.</p>
+    </div>;
   }
 
   if (active === "My Profile") return <div className="space-y-5">
@@ -64,7 +89,7 @@ export default function ModuleWorkspace({ active, jobs, skills, setSkills, certi
     <AiAssistantPanel task="profile-analysis" title="AI career profile analysis" description="Compare your updated skills, certificates and project evidence against the curated job-role profiles. Get prioritized gaps and course discovery links." buttonLabel="Analyze my updated profile" payload={{profile,skills,certificates,jobRoles:jobs}} onComplete={setAnalysis}/>
   </div>;
 
-  if (active === "Job Matches" || active === "Job Readiness") {
+  if (active === "Job Matching" || active === "Job Readiness") {
     const filtered = jobs.filter(j=>!search||[j.title,j.company,...j.skills].join(" ").toLowerCase().includes(search.toLowerCase()));
     return <section className={panel}><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold text-slate-900 dark:text-white">{active==="Job Matches"?"Explore matching job profiles":"Job readiness comparison"}</h3><p className={muted}>Compare your current skills with curated example role requirements.</p></div><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">CURATED DEMO ROLES</span></div><div className="mt-5 grid gap-3 md:grid-cols-2">{filtered.map(role=>{const matches=role.skills.filter(required=>skills.some(s=>s.name.toLowerCase().includes(required.toLowerCase())||required.toLowerCase().includes(s.name.toLowerCase())));const score=role.skills.length?Math.round(matches.length/role.skills.length*100):0;return <article key={role.title} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><div className="flex justify-between gap-2"><div><h4 className="font-bold text-slate-900 dark:text-white">{role.title}</h4><p className={muted}>{role.company}</p></div><b className="text-2xl text-indigo-600">{score}%</b></div><p className="mt-3 text-xs text-slate-500">Required skill-name coverage · not a hiring prediction</p><div className="mt-3 flex flex-wrap gap-1">{role.skills.map(s=><span key={s} className={"rounded-md px-2 py-1 text-xs "+(matches.includes(s)?"bg-emerald-50 text-emerald-700":"bg-amber-50 text-amber-800")}>{s}</span>)}</div></article>})}</div><AiAssistantPanel task="profile-analysis" title="AI comparison across job profiles" description="Ask Groq to compare your full profile and certificates against all available sample roles, then prioritize your next steps." payload={{profile,skills,certificates,jobRoles:jobs}} onComplete={setAnalysis}/></section>;
   }
