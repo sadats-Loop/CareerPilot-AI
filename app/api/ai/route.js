@@ -123,7 +123,8 @@ export async function POST(request) {
           { role: "user", content: prompt }
         ],
         temperature: 0.25,
-        max_completion_tokens: task === "profile-analysis" ? 2200 : 1400
+        max_completion_tokens: task === "profile-analysis" ? 2200 : 1400,
+        ...(task === "profile-analysis" ? { response_format: { type: "json_object" } } : {})
       }),
       signal: AbortSignal.timeout(45_000),
       cache: "no-store"
