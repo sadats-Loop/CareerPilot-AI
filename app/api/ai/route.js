@@ -76,6 +76,8 @@ function buildPrompt(task, p) {
     `Current profile skills: ${JSON.stringify(list(p.skills, 30))}`,
     `Skills to develop: ${JSON.stringify(list(p.missingSkills, 20))}`,
     `Available study time per week: ${Math.min(30, Math.max(1, Number(p.hoursPerWeek) || 6))} hours`
+    `Completed certificates: ${JSON.stringify(list(p.certificates, 20))}`,
+    `Existing project evidence: ${JSON.stringify(list(p.projects, 20))}`
   ].join("\n\n");
   return "";
 }
