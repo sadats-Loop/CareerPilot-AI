@@ -7,6 +7,8 @@ CareerPilot AI is a student-focused capstone demonstration combining career prof
 - Next.js App Router with JavaScript, pnpm and Tailwind CSS v4.
 - Responsive dashboard shell with navigation for all eight modules.
 - Illustrative job and skill data, with visible demo-data disclosure.
+- Browser-local persistence for demo profile, skills, selected role, roadmap progress, interview answers and resume checklist result.
+- A reset control to clear CareerPilot demo data from the current browser.
 - Explainable deterministic scoring utilities in `lib/scoring.js`.
 - Initial Supabase PostgreSQL schema and Row Level Security policies in `supabase/schema.sql`.
 
@@ -22,6 +24,12 @@ pnpm install
 pnpm dev
 ```
 Open http://localhost:3000.
+
+## Demo storage (temporary)
+- The current presentation build uses browser `localStorage` so demo changes survive refreshes on the same browser.
+- This is not authentication, a database or cloud sync. Data stays in that browser profile and is not shared across devices.
+- Pasted resume text is deliberately not saved; only the checklist result is stored.
+- Use **Reset demo data** in the app header to clear CareerPilot's local demo records from this browser.
 
 ## Supabase setup
 1. Create a Supabase project.
