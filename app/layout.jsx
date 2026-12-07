@@ -1,3 +1,17 @@
 import "./globals.css";
-export const metadata = { title: "CareerPilot AI | Career Readiness Platform", description: "An AI-assisted career readiness platform for university students." };
-export default function RootLayout({ children }) { return <html lang="en"><body>{children}</body></html>; }
+import LenisProvider from "../components/LenisProvider";
+
+export const metadata = {
+  title: "CareerPilot AI | Career Readiness Platform",
+  description: "An AI-assisted career readiness platform for university students."
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <LenisProvider>{children}</LenisProvider>
+      </body>
+    </html>
+  );
+}
