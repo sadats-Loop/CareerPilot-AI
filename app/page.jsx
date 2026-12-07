@@ -7,7 +7,7 @@ import {
   Activity, ArrowRight, Award, BookOpen, BriefcaseBusiness, ChevronDown,
   FileText, GraduationCap, LayoutDashboard, Menu, MessageSquareText, Moon,
   Search, Settings, Sparkles, Sun, Target, UserRound, X, Zap,
-  Bell, Clock3, TrendingUp, Newspaper, CalendarDays, ArrowUpRight, Bookmark
+  Bell, Clock3, TrendingUp, Newspaper, CalendarDays, ArrowUpRight, Bookmark, BookmarkCheck
 } from "lucide-react";
 
 const jobMenuItems = [["Job Listings", BriefcaseBusiness], ["Job Matching", Target], ["Job Readiness", Activity], ["Saved Jobs", Bookmark]];
@@ -242,11 +242,25 @@ export default function HomePage() {
           <div className="grid gap-4 xl:grid-cols-[1.25fr_.75fr]">
             <section className="rounded-[22px] border border-[#e9e7f1] bg-white p-4 shadow-[0_8px_30px_rgba(38,31,77,.035)] sm:p-5 dark:border-slate-800 dark:bg-slate-900">
               <div className="mb-4 flex items-end justify-between gap-3"><div><div className="flex items-center gap-2"><BriefcaseBusiness size={17} className="text-violet-600"/><h3 className="text-[14px] font-bold text-[#292640] dark:text-white">Recently added jobs</h3></div><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Entry-level opportunities · sample listings</p></div><span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">Demo data</span></div>
-              <div className="space-y-2.5">{[
-                {title:"Junior Frontend Developer",company:"Northstar Digital",location:"Dhaka, Bangladesh",type:"Full-time",posted:"Posted 2 days ago",deadline:"18 Dec 2026",tags:["React","JavaScript","Tailwind CSS"],mark:"ND",tone:"bg-indigo-100 text-indigo-700"},
-                {title:"React Developer Intern",company:"PixelCraft Studio",location:"Remote · Bangladesh",type:"Internship",posted:"Posted 1 day ago",deadline:"21 Dec 2026",tags:["React","REST API","Git"],mark:"PC",tone:"bg-fuchsia-100 text-fuchsia-700"},
-                {title:"Web Developer Trainee",company:"BrightLayer Technologies",location:"Dhaka, Bangladesh",type:"Full-time",posted:"Posted 3 days ago",deadline:"24 Dec 2026",tags:["HTML","CSS","JavaScript"],mark:"BL",tone:"bg-sky-100 text-sky-700"}
-              ].map(job=><article key={job.title} className="rounded-[15px] border border-[#efedf4] p-3.5 transition hover:border-violet-200 hover:bg-[#fcfbff] dark:border-slate-800 dark:hover:bg-slate-800/50"><div className="flex items-start gap-3"><span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold "+job.tone}>{job.mark}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-[13px] font-bold text-slate-900 dark:text-white">{job.title}</h4><span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">{job.type}</span></div><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{job.company} · {job.location}</p><div className="mt-2 flex flex-wrap gap-1.5">{job.tags.map(tag=><span key={tag} className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{tag}</span>)}</div><div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-400"><span className="inline-flex items-center gap-1"><Clock3 size={11}/> {job.posted}</span><span className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-300"><CalendarDays size={11}/> Apply by {job.deadline}</span></div></div></div></article>)}</div>
+              <div className="space-y-2.5">{jobListings.slice(0,3).map(job => {
+                const saved = savedJobIds.includes(job.id);
+                const initials = job.company.split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase();
+                return <article key={job.id} className="rounded-[15px] border border-[#efedf4] p-3.5 transition hover:border-violet-200 hover:bg-[#fcfbff] dark:border-slate-800 dark:hover:bg-slate-800/50">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-100 to-indigo-100 text-xs font-extrabold text-violet-700 dark:from-violet-950 dark:to-indigo-950 dark:text-violet-200">{initials}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="text-[13px] font-bold text-slate-900 dark:text-white">{job.title}</h4>
+                        <div className="flex items-center gap-2"><span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">{job.type}</span>
+                        <button onClick={() => setSavedJobIds(current => current.includes(job.id) ? current.filter(id => id !== job.id) : [...current, job.id])} aria-label={saved ? "Remove saved job" : "Save job"} title={saved ? "Remove saved job" : "Save job"} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-violet-50 hover:text-violet-700 dark:hover:bg-violet-950/40">{saved ? <BookmarkCheck size={15}/> : <Bookmark size={15}/>}</button></div>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{job.company} · {job.location}</p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">{job.skills.slice(0,4).map(tag=><span key={tag} className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{tag}</span>)}</div>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-400"><span className="inline-flex items-center gap-1"><Clock3 size={11}/> Posted {job.posted}</span><span className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-300"><CalendarDays size={11}/> Apply by {job.deadline}</span></div>
+                    </div>
+                  </div>
+                </article>;
+              })}</div>
               <button onClick={() => navigate("Job Listings")} className="mt-3 text-xs font-bold text-violet-700 dark:text-violet-300">Browse all jobs <ArrowRight size={12} className="ml-1 inline"/></button>
             </section>
 
