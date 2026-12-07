@@ -19,7 +19,7 @@ create table if not exists public.student_skills (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   skill_name text not null,
-  proficiency integer not null default  beginner check (proficiency between 1 and 100),
+  proficiency integer not null default 50 check (proficiency between 1 and 100),
   category text not null default 'technical',
   created_at timestamptz not null default now(),
   unique(user_id, skill_name)
