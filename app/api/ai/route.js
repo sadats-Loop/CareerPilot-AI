@@ -48,13 +48,13 @@ function buildPrompt(task, payload) {
       ].join("\n\n");
     case "skill-gap":
       return [
-        `Target role: ${extractText(payload.targetRole, "targetRole", 120)}`,
+        `Target role: ${extractText(payload.targetRole, 120)}`,
         `Current profile skills: ${JSON.stringify(Array.isArray(payload.skills) ? payload.skills.slice(0, 30) : [])}`,
         `Required skills missing from profile: ${JSON.stringify(Array.isArray(payload.missingSkills) ? payload.missingSkills.slice(0, 20) : [])}`
       ].join("\n\n");
     case "learning-roadmap":
       return [
-        `Target role: ${extractText(payload.targetRole, "targetRole", 120)}`,
+        `Target role: ${extractText(payload.targetRole, 120)}`,
         `Current profile skills: ${JSON.stringify(Array.isArray(payload.skills) ? payload.skills.slice(0, 30) : [])}`,
         `Skills to develop: ${JSON.stringify(Array.isArray(payload.missingSkills) ? payload.missingSkills.slice(0, 20) : [])}`,
         `Available study time per week: ${Math.min(30, Math.max(1, Number(payload.hoursPerWeek) || 6))} hours`
