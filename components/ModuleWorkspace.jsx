@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useLocalStorageState } from "../lib/use-local-storage";
-import { CheckCircle2, Circle, ClipboardCheck, FileText, Lightbulb, MessageSquareText, Plus, Sparkles, Target } from "lucide-react";
+import { BriefcaseBusiness, CheckCircle2, Circle, ClipboardCheck, FileText, Lightbulb, MessageSquareText, Plus, Search, Sparkles, Target } from "lucide-react";
 
 const initialTasks = [
   { title: "Revise JavaScript fundamentals", skill: "JavaScript", priority: "High", done: true },
@@ -17,7 +17,7 @@ const interviewQuestions = [
   "How would you handle loading and error states when fetching data?",
 ];
 
-export default function ModuleWorkspace({ active, jobs, skills, setSkills }) {
+export default function ModuleWorkspace({ active, jobs, skills, setSkills, search = "" }) {
   const [newSkill, setNewSkill] = useState("");
   const [profile, setProfile] = useLocalStorageState("careerpilot-demo-profile", { name: "Student Demo", university: "Daffodil International University", department: "Software Engineering", goal: "Frontend Developer" });
   const [selectedJob, setSelectedJob] = useLocalStorageState("careerpilot-demo-selected-job", jobs[0]?.title || "");
@@ -84,6 +84,43 @@ export default function ModuleWorkspace({ active, jobs, skills, setSkills }) {
       <div className="mt-5 space-y-4">{skills.map((skill) => <div key={skill.name}><div className="mb-2 flex justify-between text-xs"><b>{skill.name}</b><span>{skill.level}%</span></div><input aria-label={skill.name + " proficiency"} type="range" min="1" max="100" value={skill.level} onChange={(event) => setSkills((current) => current.map((item) => item.name === skill.name ? { ...item, level: Number(event.target.value) } : item))} className="w-full accent-indigo-600" /></div>)}</div>
     </section>
   </div>;
+
+  if (active === "Job Matches") {
+    const query = search.trim().toLowerCase();
+    const matches = jobs.map((item) => {
+      const required = item.skills || [];
+      const owned = new Set(skills.map((skill) => skill.name.trim().toLowerCase()));
+      const matched = required.filter((skill) => owned.has(skill.toLowerCase()));
+      const missing = required.filter((skill) => !owned.has(skill.toLowerCase()));
+      return { ...item, score: required.length ? Math.round((matched.length / required.length) * 100) : null, matched, missing };
+    }).filter((item) => !query || [item.title, item.company, ...item.skills].join(" ").toLowerCase().includes(query))
+      .sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+
+    return <section className={panel}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><div className="flex items-center gap-2"><BriefcaseBusiness className="text-indigo-600"/><h3 className="font-bold text-slate-900">Jobs matched to your skills</h3></div>
+          <p className={muted + " mt-1"}>Explore curated sample roles ranked by required-skill coverage in your saved profile.</p></div>
+        <span className="rounded-full bg-indigo-50 px-3 py-1.5 text-[10px] font-bold text-indigo-700">SAMPLE ROLE DATA</span>
+      </div>
+      <div className="mt-5 flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3">
+        <Search size={16} className="text-slate-400"/>
+        <span className="text-xs text-slate-500">{query ? "Filtering using the search field above" : "Use the search field in the top bar to filter by role, company or skill."}</span>
+      </div>
+      {matches.length ? <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        {matches.map((item) => <article key={item.title} className="rounded-xl border border-slate-200 p-5">
+          <div className="flex items-start justify-between gap-3"><div><h4 className="font-bold text-slate-900">{item.title}</h4><p className="mt-1 text-xs text-slate-500">{item.company}</p></div>
+            <div className="shrink-0 text-right"><b className="text-2xl text-indigo-700">{item.score ?? "—"}{item.score !== null ? "%" : ""}</b><p className="text-[9px] uppercase tracking-wide text-slate-400">Skill coverage</p></div></div>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-600" style={{width: (item.score ?? 0) + "%"}}/></div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div><p className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Matched skills · {item.matched.length}</p><div className="mt-2 flex flex-wrap gap-1">{item.matched.length ? item.matched.map((skill) => <span key={skill} className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] text-emerald-800">{skill}</span>) : <span className="text-[10px] text-slate-400">No listed matches</span>}</div></div>
+            <div><p className="text-[10px] font-bold uppercase tracking-wide text-amber-700">Skills to develop · {item.missing.length}</p><div className="mt-2 flex flex-wrap gap-1">{item.missing.length ? item.missing.map((skill) => <span key={skill} className="rounded-md bg-amber-50 px-2 py-1 text-[10px] text-amber-800">{skill}</span>) : <span className="text-[10px] text-slate-400">All listed skills covered</span>}</div></div>
+          </div>
+          <button onClick={() => { window.dispatchEvent(new CustomEvent("careerpilot:select-job", { detail: item.title })); }} className="mt-5 w-full rounded-xl bg-indigo-600 px-4 py-3 text-xs font-bold text-white hover:bg-indigo-700">Check readiness for this role</button>
+        </article>)}
+      </div> : <div className="mt-6 rounded-xl bg-slate-50 p-8 text-center"><p className="text-sm font-semibold text-slate-700">No matching sample roles found</p><p className="mt-1 text-xs text-slate-500">Try a different role, company or skill keyword.</p></div>}
+      <p className="mt-5 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-800">Match percentage is calculated from the proportion of listed required skills found in your profile. It does not measure proficiency, experience, portfolio quality or actual hiring likelihood. These are curated demo roles, not live vacancies.</p>
+    </section>;
+  }
 
   if (active === "Job Readiness") return <div className="grid gap-5 xl:grid-cols-[.9fr_1.1fr]">
     <section className={panel}><div className="flex items-center gap-2"><ClipboardCheck className="text-indigo-600"/><h3 className="font-bold">Select a target role</h3></div><p className={muted + " mt-1"}>Compare your current skills with one curated sample role.</p><select value={selectedJob} onChange={(event) => setSelectedJob(event.target.value)} className="mt-5 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm">{jobs.map((item) => <option key={item.title} value={item.title}>{item.title} · {item.company}</option>)}</select>
