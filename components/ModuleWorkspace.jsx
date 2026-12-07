@@ -17,8 +17,7 @@ const interviewQuestions = [
   "How would you handle loading and error states when fetching data?",
 ];
 
-export default function ModuleWorkspace({ active, jobs, skills: startingSkills }) {
-  const [skills, setSkills] = useState(startingSkills.map(([name, level]) => ({ name, level })));
+export default function ModuleWorkspace({ active, jobs, skills, setSkills }) {
   const [newSkill, setNewSkill] = useState("");
   const [profile, setProfile] = useLocalStorageState("careerpilot-demo-profile", { name: "Student Demo", university: "Daffodil International University", department: "Software Engineering", goal: "Frontend Developer" });
   const [selectedJob, setSelectedJob] = useLocalStorageState("careerpilot-demo-selected-job", jobs[0]?.title || "");
