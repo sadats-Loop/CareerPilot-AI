@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import ModuleWorkspace from "../components/ModuleWorkspace";
-import { ArrowRight, Bell, BookOpen, BriefcaseBusiness, CheckCircle2, ClipboardCheck, FileText, GraduationCap, LayoutDashboard, Lightbulb, Menu, MessageSquareText, Search, Settings2, Sparkles, Target, TrendingUp, UserRound, X, Zap } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LayoutDashboard, Lightbulb, Menu, MessageSquareText, Search, Settings2, Sparkles, Target, TrendingUp, UserRound, X, Zap } from "lucide-react";
 
 const modules=[["Overview",LayoutDashboard],["My Profile",UserRound],["Job Matches",BriefcaseBusiness],["Job Readiness",ClipboardCheck],["Skill Gap Analysis",Target],["Learning Roadmap",BookOpen],["Mock Interview",MessageSquareText],["Resume Analyzer",FileText]];
 const jobs=[{title:"Frontend Developer",company:"TechNova Solutions",match:92,skills:["React","JavaScript","CSS"],missing:["TypeScript"]},{title:"Junior React Developer",company:"PixelCraft Studio",match:86,skills:["React","JavaScript"],missing:["Testing"]},{title:"Web Developer Intern",company:"NextWave Digital",match:79,skills:["HTML","CSS","JavaScript"],missing:["Next.js","Git"]}];
