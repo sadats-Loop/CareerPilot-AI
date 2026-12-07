@@ -6,7 +6,7 @@ import { useLocalStorageState } from "../lib/use-local-storage";
 import {
   Activity, ArrowRight, Award, BookOpen, BriefcaseBusiness, ChevronRight,
   FileText, GraduationCap, LayoutDashboard, Menu, MessageSquareText, Moon,
-  Search, Settings, Sparkles, Sun, Target, UserRound, X, Zap, PanelLeftClose,
+  Search, Settings, Sparkles, Sun, Target, UserRound, X, Zap,
   Bell, Clock3, TrendingUp, Newspaper, CalendarDays, ArrowUpRight
 } from "lucide-react";
 
@@ -33,7 +33,7 @@ function Metric({ label, value, caption, icon: Icon, tint = "violet" }) {
 export default function HomePage() {
   const [active, setActive] = useState("Overview");
   const [mobile, setMobile] = useState(false);
-  const [collapsed] = useState(false);
+  const collapsed = false;
   const [search, setSearch] = useState("");
   const [skills, setSkills] = useLocalStorageState("careerpilot-demo-skills", initialSkills);
   const [profile, setProfile] = useLocalStorageState("careerpilot-demo-profile", initialProfile);
