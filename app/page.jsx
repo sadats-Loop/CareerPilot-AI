@@ -8,11 +8,16 @@ const modules=[["Overview",LayoutDashboard],["My Profile",UserRound],["Job Match
 const jobs=[{title:"Frontend Developer",company:"TechNova Solutions",match:92,skills:["React","JavaScript","CSS"],missing:["TypeScript"]},{title:"Junior React Developer",company:"PixelCraft Studio",match:86,skills:["React","JavaScript"],missing:["Testing"]},{title:"Web Developer Intern",company:"NextWave Digital",match:79,skills:["HTML","CSS","JavaScript"],missing:["Next.js","Git"]}];
 const initialSkills=[{name:"JavaScript",level:85},{name:"React",level:78},{name:"HTML & CSS",level:92},{name:"Node.js",level:48}];
 function getSkillCoverage(studentSkills, requiredSkills) {
- const matched = requiredSkills.filter((required) => studentSkills.some((owned) => {
-  const name = owned.name.trim().toLowerCase();
-  return name === required.toLowerCase() || name.split(/[&,+/]/).map((part) => part.trim()).includes(required.toLowerCase());
- }));
- return requiredSkills.length ? Math.round((matched.length / requiredSkills.length) * 100) : null;
+ if (!requiredSkills.length) return null;
+ const total = requiredSkills.reduce((sum, required) => {
+  const target = required.toLowerCase();
+  const levels = studentSkills.filter((owned) => {
+   const name = owned.name.trim().toLowerCase();
+   return name === target || name.split(/[&,+/]/).map((part) => part.trim()).includes(target);
+  }).map((owned) => Number(owned.level) || 0);
+  return sum + (levels.length ? Math.max(...levels) : 0);
+ }, 0);
+ return Math.round(total / requiredSkills.length);
 }
 function Metric({label,value,change,icon:Icon}){return <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex justify-between text-sm text-slate-500"><span>{label}</span><Icon size={19} className="text-indigo-600"/></div><div className="mt-4 flex items-end justify-between"><b className="text-3xl text-slate-900">{value}</b><span className="text-xs font-bold text-emerald-600">{change}</span></div></div>}
 export default function HomePage(){
